@@ -96,149 +96,186 @@ class RecoveryDrill(BaseModel):
 
 
 # =========================================================
-# 2. REFINED 5-THEME STUDIO ENGINE
+# 2. 5-THEME ORBITAL GLASS ENGINE & BACKDROPS
 # =========================================================
+BACKDROP_PHOTOS = {
+    "Midnight Aurora": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=2000&q=80",
+    "Obsidian Emerald": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2000&q=80",
+    "Solarized Espresso": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=2000&q=80",
+    "Ivory Monograph": "https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=2000&q=80",
+    "Nordic Frost": "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=2000&q=80",
+}
+
 THEMES = {
     "Midnight Aurora": {
         "mode": "dark",
         "swatch": "#38BDF8",
-        "bg_css": (
-            "background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99, 102, 241, 0.22), transparent 65%), "
-            "radial-gradient(ellipse 55% 40% at 90% 15%, rgba(56, 189, 248, 0.14), transparent 60%), "
-            "linear-gradient(180deg, #070A14 0%, #0B1020 100%); background-attachment: fixed;"
+        "bg_base": "#070B16",
+        "bg_overlay": (
+            "radial-gradient(ellipse 65% 48% at 50% 8%, rgba(56, 189, 248, 0.16), transparent 62%), "
+            "radial-gradient(ellipse 52% 45% at 88% 18%, rgba(99, 102, 241, 0.22), transparent 60%), "
+            "radial-gradient(ellipse 48% 42% at 12% 85%, rgba(129, 140, 248, 0.16), transparent 62%), "
+            "linear-gradient(180deg, rgba(6, 10, 22, 0.86) 0%, rgba(10, 16, 34, 0.92) 100%)"
         ),
-        "surface": "rgba(15, 22, 42, 0.68)",
-        "surface_solid": "#0F162A",
-        "surface_alt": "#16203A",
-        "border": "rgba(148, 163, 184, 0.15)",
-        "border_hover": "rgba(56, 189, 248, 0.42)",
+        "surface": "rgba(18, 26, 48, 0.62)",
+        "surface_solid": "#10172C",
+        "surface_alt": "rgba(25, 36, 66, 0.68)",
+        "surface_alt_solid": "#192442",
+        "pill_bg": "rgba(255, 255, 255, 0.055)",
+        "border": "rgba(148, 163, 184, 0.22)",
+        "border_hover": "rgba(56, 189, 248, 0.62)",
         "text": "#F1F5F9",
         "muted": "#94A3B8",
-        "accent": "#38BDF8",
+        "accent": "#22D3EE",
         "accent_2": "#818CF8",
-        "accent_soft": "rgba(56, 189, 248, 0.14)",
+        "accent_rgb": "34, 211, 238",
+        "accent2_rgb": "129, 140, 248",
+        "accent_soft": "rgba(34, 211, 238, 0.16)",
         "amber": "#F472B6",
-        "amber_soft": "rgba(244, 114, 182, 0.12)",
+        "amber_soft": "rgba(244, 114, 182, 0.13)",
         "danger": "#FB7185",
         "plot_template": "plotly_dark",
         "plot_bg": "rgba(15,22,42,0)",
-        "dot_bg": "#0F162A",
+        "dot_bg": "#10172C",
         "dot_font": "#F1F5F9",
         "dot_edge": "#64748B",
-        "blur": "20px",
+        "blur": "22px",
     },
     "Obsidian Emerald": {
         "mode": "dark",
         "swatch": "#10B981",
-        "bg_css": (
-            "background: radial-gradient(ellipse 75% 45% at 50% -10%, rgba(16, 185, 129, 0.15), transparent 65%), "
-            "#090B0E; background-attachment: fixed;"
+        "bg_base": "#080B0E",
+        "bg_overlay": (
+            "radial-gradient(ellipse 65% 45% at 50% 6%, rgba(16, 185, 129, 0.17), transparent 62%), "
+            "radial-gradient(ellipse 45% 40% at 88% 82%, rgba(52, 211, 153, 0.12), transparent 60%), "
+            "linear-gradient(180deg, rgba(8, 11, 14, 0.88) 0%, rgba(11, 15, 20, 0.94) 100%)"
         ),
-        "surface": "rgba(18, 21, 27, 0.88)",
-        "surface_solid": "#12151B",
-        "surface_alt": "#1A1E27",
-        "border": "rgba(255, 255, 255, 0.08)",
-        "border_hover": "rgba(16, 185, 129, 0.42)",
+        "surface": "rgba(18, 22, 28, 0.72)",
+        "surface_solid": "#12161C",
+        "surface_alt": "rgba(26, 32, 40, 0.78)",
+        "surface_alt_solid": "#1A2028",
+        "pill_bg": "rgba(255, 255, 255, 0.05)",
+        "border": "rgba(255, 255, 255, 0.12)",
+        "border_hover": "rgba(16, 185, 129, 0.58)",
         "text": "#F3F5F8",
         "muted": "#8F98A8",
         "accent": "#10B981",
-        "accent_2": "#34D399",
-        "accent_soft": "rgba(16, 185, 129, 0.13)",
+        "accent_2": "#2DD4BF",
+        "accent_rgb": "16, 185, 129",
+        "accent2_rgb": "45, 212, 191",
+        "accent_soft": "rgba(16, 185, 129, 0.15)",
         "amber": "#F59E0B",
-        "amber_soft": "rgba(245, 158, 11, 0.12)",
+        "amber_soft": "rgba(245, 158, 11, 0.13)",
         "danger": "#EF4444",
         "plot_template": "plotly_dark",
-        "plot_bg": "rgba(18,21,27,0)",
-        "dot_bg": "#12151B",
+        "plot_bg": "rgba(18,22,28,0)",
+        "dot_bg": "#12161C",
         "dot_font": "#F3F5F8",
         "dot_edge": "#64748B",
-        "blur": "14px",
+        "blur": "20px",
     },
     "Solarized Espresso": {
         "mode": "dark",
         "swatch": "#EAB308",
-        "bg_css": (
-            "background: radial-gradient(ellipse 75% 45% at 50% -10%, rgba(234, 179, 8, 0.11), transparent 65%), "
-            "#14110F; background-attachment: fixed;"
+        "bg_base": "#13100E",
+        "bg_overlay": (
+            "radial-gradient(ellipse 65% 45% at 50% 6%, rgba(234, 179, 8, 0.13), transparent 62%), "
+            "radial-gradient(ellipse 45% 40% at 85% 20%, rgba(251, 146, 60, 0.12), transparent 60%), "
+            "linear-gradient(180deg, rgba(19, 16, 14, 0.88) 0%, rgba(24, 20, 17, 0.94) 100%)"
         ),
-        "surface": "rgba(28, 23, 20, 0.90)",
-        "surface_solid": "#1C1714",
-        "surface_alt": "#26201B",
-        "border": "rgba(245, 239, 230, 0.09)",
-        "border_hover": "rgba(234, 179, 8, 0.42)",
+        "surface": "rgba(30, 25, 21, 0.76)",
+        "surface_solid": "#1E1915",
+        "surface_alt": "rgba(42, 35, 29, 0.80)",
+        "surface_alt_solid": "#2A231D",
+        "pill_bg": "rgba(245, 239, 230, 0.055)",
+        "border": "rgba(245, 239, 230, 0.13)",
+        "border_hover": "rgba(234, 179, 8, 0.58)",
         "text": "#F5EFE6",
         "muted": "#A89B8C",
         "accent": "#EAB308",
-        "accent_2": "#F59E0B",
-        "accent_soft": "rgba(234, 179, 8, 0.14)",
+        "accent_2": "#FB923C",
+        "accent_rgb": "234, 179, 8",
+        "accent2_rgb": "251, 146, 60",
+        "accent_soft": "rgba(234, 179, 8, 0.15)",
         "amber": "#FB923C",
-        "amber_soft": "rgba(251, 146, 60, 0.12)",
+        "amber_soft": "rgba(251, 146, 60, 0.14)",
         "danger": "#F87171",
         "plot_template": "plotly_dark",
-        "plot_bg": "rgba(28,23,20,0)",
-        "dot_bg": "#1C1714",
+        "plot_bg": "rgba(30,25,21,0)",
+        "dot_bg": "#1E1915",
         "dot_font": "#F5EFE6",
         "dot_edge": "#8A7C6E",
-        "blur": "12px",
+        "blur": "18px",
     },
     "Ivory Monograph": {
         "mode": "light",
         "swatch": "#0F766E",
-        "bg_css": (
-            "background: radial-gradient(ellipse 75% 40% at 50% 0%, rgba(15, 118, 110, 0.06), transparent 65%), "
-            "#F7F4ED; background-attachment: fixed;"
+        "bg_base": "#F6F3EC",
+        "bg_overlay": (
+            "radial-gradient(ellipse 70% 45% at 50% 0%, rgba(15, 118, 110, 0.09), transparent 62%), "
+            "linear-gradient(180deg, rgba(246, 243, 236, 0.92) 0%, rgba(241, 237, 228, 0.96) 100%)"
         ),
-        "surface": "rgba(255, 255, 255, 0.94)",
+        "surface": "rgba(255, 255, 255, 0.86)",
         "surface_solid": "#FFFFFF",
-        "surface_alt": "#EFEBE2",
-        "border": "rgba(23, 25, 30, 0.10)",
-        "border_hover": "rgba(15, 118, 110, 0.40)",
+        "surface_alt": "rgba(239, 235, 226, 0.85)",
+        "surface_alt_solid": "#EFEBE2",
+        "pill_bg": "rgba(15, 118, 110, 0.05)",
+        "border": "rgba(23, 25, 30, 0.13)",
+        "border_hover": "rgba(15, 118, 110, 0.50)",
         "text": "#17191E",
         "muted": "#5E6472",
         "accent": "#0F766E",
         "accent_2": "#0D9488",
-        "accent_soft": "rgba(15, 118, 110, 0.10)",
+        "accent_rgb": "15, 118, 110",
+        "accent2_rgb": "13, 148, 136",
+        "accent_soft": "rgba(15, 118, 110, 0.11)",
         "amber": "#C2410C",
-        "amber_soft": "rgba(194, 65, 12, 0.09)",
+        "amber_soft": "rgba(194, 65, 12, 0.10)",
         "danger": "#DC2626",
         "plot_template": "plotly_white",
         "plot_bg": "rgba(255,255,255,0)",
         "dot_bg": "#FFFFFF",
         "dot_font": "#17191E",
         "dot_edge": "#64748B",
-        "blur": "10px",
+        "blur": "16px",
     },
     "Nordic Frost": {
         "mode": "light",
         "swatch": "#2563EB",
-        "bg_css": (
-            "background: radial-gradient(ellipse 75% 40% at 50% 0%, rgba(37, 99, 235, 0.08), transparent 65%), "
-            "#F3F6FA; background-attachment: fixed;"
+        "bg_base": "#EFF4FB",
+        "bg_overlay": (
+            "radial-gradient(ellipse 70% 45% at 50% 0%, rgba(37, 99, 235, 0.10), transparent 62%), "
+            "linear-gradient(180deg, rgba(239, 244, 251, 0.92) 0%, rgba(232, 240, 250, 0.96) 100%)"
         ),
-        "surface": "rgba(255, 255, 255, 0.92)",
+        "surface": "rgba(255, 255, 255, 0.84)",
         "surface_solid": "#FFFFFF",
-        "surface_alt": "#EBF0F7",
-        "border": "rgba(15, 23, 42, 0.09)",
-        "border_hover": "rgba(37, 99, 235, 0.40)",
+        "surface_alt": "rgba(235, 241, 249, 0.85)",
+        "surface_alt_solid": "#EBF1F9",
+        "pill_bg": "rgba(37, 99, 235, 0.05)",
+        "border": "rgba(15, 23, 42, 0.12)",
+        "border_hover": "rgba(37, 99, 235, 0.50)",
         "text": "#0F172A",
         "muted": "#475569",
         "accent": "#2563EB",
         "accent_2": "#0284C7",
-        "accent_soft": "rgba(37, 99, 235, 0.10)",
+        "accent_rgb": "37, 99, 235",
+        "accent2_rgb": "2, 132, 199",
+        "accent_soft": "rgba(37, 99, 235, 0.11)",
         "amber": "#D97706",
-        "amber_soft": "rgba(217, 119, 6, 0.09)",
+        "amber_soft": "rgba(217, 119, 6, 0.10)",
         "danger": "#E11D48",
         "plot_template": "plotly_white",
         "plot_bg": "rgba(255,255,255,0)",
         "dot_bg": "#FFFFFF",
         "dot_font": "#0F172A",
         "dot_edge": "#64748B",
-        "blur": "14px",
+        "blur": "18px",
     },
 }
 
 DOMAIN_PRESETS = {
     "Transformer Attention": {
+        "icon": ":material/psychology:",
         "level": "Master's / Graduate",
         "discipline": "Computer Science & AI",
         "course": "Deep Learning Architectures",
@@ -252,6 +289,7 @@ DOMAIN_PRESETS = {
         ),
     },
     "Black-Scholes PDE": {
+        "icon": ":material/trending_up:",
         "level": "Master's / Graduate",
         "discipline": "Economics & Finance",
         "course": "Quantitative Derivatives",
@@ -265,6 +303,7 @@ DOMAIN_PRESETS = {
         ),
     },
     "Cardiac Physiology": {
+        "icon": ":material/favorite:",
         "level": "Medical / Law / Professional",
         "discipline": "Biology & Medicine",
         "course": "Cardiovascular Physiology",
@@ -277,6 +316,7 @@ DOMAIN_PRESETS = {
         ),
     },
     "Judicial Review": {
+        "icon": ":material/gavel:",
         "level": "Medical / Law / Professional",
         "discipline": "Law & Public Policy",
         "course": "Constitutional Law",
@@ -288,6 +328,16 @@ DOMAIN_PRESETS = {
             "balancing stricto sensu). Core tensions include the counter-majoritarian difficulty and judicial restraint vs. activism."
         ),
     },
+}
+
+WORKSPACE_META = {
+    "Forge": ":material/auto_awesome: Forge",
+    "Atlas": ":material/hub: Atlas",
+    "Recall": ":material/style: Recall",
+    "Feynman": ":material/record_voice_over: Feynman",
+    "Arena": ":material/quiz: Arena",
+    "Audio": ":material/graphic_eq: Audio",
+    "Lab": ":material/science: Lab",
 }
 
 
@@ -327,11 +377,28 @@ def make_thinking_config(model_id: str, depth: str):
         return types.ThinkingConfig(thinking_level=lvl)
     return None
 
+def svg_circular_ring(pct: int, accent: str, accent2: str, track: str, size: int = 38, stroke: int = 3.5) -> str:
+    r = (size - stroke) / 2
+    circ = 2 * 3.1415926 * r
+    offset = circ * (1 - max(0, min(100, pct)) / 100)
+    grad_id = f"rg_{size}_{pct}"
+    return (
+        f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" style="transform:rotate(-90deg);flex-shrink:0;">'
+        f'<defs><linearGradient id="{grad_id}" x1="0%" y1="0%" x2="100%" y2="100%">'
+        f'<stop offset="0%" stop-color="{accent}"/><stop offset="100%" stop-color="{accent2}"/>'
+        f'</linearGradient></defs>'
+        f'<circle cx="{size/2}" cy="{size/2}" r="{r:.2f}" fill="none" stroke="{track}" stroke-width="{stroke}"/>'
+        f'<circle cx="{size/2}" cy="{size/2}" r="{r:.2f}" fill="none" stroke="url(#{grad_id})" '
+        f'stroke-width="{stroke}" stroke-linecap="round" stroke-dasharray="{circ:.2f}" stroke-dashoffset="{offset:.2f}" '
+        f'style="transition:stroke-dashoffset 0.55s ease;"/>'
+        f'</svg>'
+    )
+
 def build_graphviz_dot(module: StudyModule, t: dict) -> str:
     palette = {
-        "core": (t["accent"], "#FFFFFF"),
+        "core": (t["accent"], "#0B1020" if t["mode"] == "dark" else "#FFFFFF"),
         "principle": (t["amber"], "#FFFFFF"),
-        "concept": (t["surface_alt"], t["dot_font"]),
+        "concept": (t["surface_alt_solid"], t["dot_font"]),
         "pitfall": (t["danger"], "#FFFFFF"),
     }
     lines = [
@@ -419,11 +486,11 @@ def build_printable_html(module: StudyModule, level: str, subject: str, goal: st
   h1 {{ margin: 0; font-size: 24px; }}
   h2 {{ margin-top: 24px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid #ccc; padding-bottom: 4px; }}
   .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }}
-  .card {{ border: 1px solid #d4d4d8; border-radius: 8px; padding: 12px 14px; break-inside: avoid; }}
+  .card {{ border: 1px solid #d4d4d8; border-radius: 12px; padding: 12px 14px; break-inside: avoid; }}
   .label {{ font-weight: 700; margin-bottom: 6px; }}
   .eq {{ margin: 8px 0; text-align: center; }}
   .meta {{ font-size: 13px; color: #3f3f46; }}
-  .trap {{ margin-top: 6px; font-size: 13px; background: #fef3c7; padding: 6px 8px; border-left: 3px solid #d97706; }}
+  .trap {{ margin-top: 6px; font-size: 13px; background: #fef3c7; padding: 6px 8px; border-left: 3px solid #d97706; border-radius: 6px; }}
   @media print {{ body {{ margin: 0; max-width: 100%; }} button {{ display:none; }} }}
 </style>
 </head>
@@ -433,7 +500,7 @@ def build_printable_html(module: StudyModule, level: str, subject: str, goal: st
       <h1>{esc(module.title)}</h1>
       <div class="meta">{esc(level)} • {esc(subject)} • {esc(goal)} • JADU OS</div>
     </div>
-    <button onclick="window.print()" style="padding:6px 12px;cursor:pointer;">Print / Save PDF</button>
+    <button onclick="window.print()" style="padding:6px 14px;border-radius:999px;cursor:pointer;">Print / Save PDF</button>
   </div>
   <p>{esc(module.executive_brief)}</p>
   <div class="meta"><b>Assumed Prerequisites:</b> {prereq_html}</div>
@@ -508,7 +575,7 @@ def synthesize_gemini_tts(api_key: str, transcript: str, voice_name: str, style_
 
 def export_vault_json(level: str, discipline: str, course: str, goal: str) -> str:
     payload = {
-        "jadu_version": "3.5",
+        "jadu_version": "4.0",
         "profile": {
             "academic_level": level,
             "discipline": discipline,
@@ -525,7 +592,232 @@ def export_vault_json(level: str, discipline: str, course: str, goal: str) -> st
 
 
 # =========================================================
-# 4. INTERACTIVE CLIENT-SIDE WIDGETS
+# 4. INTERACTIVE CONSTELLATION CANVAS & CURSOR ENGINE
+# =========================================================
+def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cursor: bool):
+    """Mounts a non-blocking 60fps interactive constellation canvas & glowing cursor aura into the parent app."""
+    cfg_json = json.dumps({
+        "rgb1": t["accent_rgb"],
+        "rgb2": t["accent2_rgb"],
+        "isDark": t["mode"] == "dark",
+        "constellation": enable_constellation,
+        "cursor": enable_cursor,
+    })
+
+    js_template = """
+    <script>
+    (function() {
+      try {
+        const doc = window.parent.document;
+        const win = window.parent;
+        const CFG = __CFG__;
+        win.__JADU_FX_CFG__ = CFG;
+
+        // 1. Ensure interactive constellation canvas exists once
+        let canvas = doc.getElementById('jadu-constellation-canvas');
+        if (!canvas) {
+          canvas = doc.createElement('canvas');
+          canvas.id = 'jadu-constellation-canvas';
+          Object.assign(canvas.style, {
+            position: 'fixed',
+            inset: '0',
+            width: '100vw',
+            height: '100vh',
+            pointerEvents: 'none',
+            zIndex: '0',
+            transition: 'opacity 0.4s ease'
+          });
+          doc.body.prepend(canvas);
+        }
+        canvas.style.opacity = CFG.constellation ? '1' : '0';
+
+        // 2. Ensure smooth circular cursor aura exists once
+        let aura = doc.getElementById('jadu-cursor-aura');
+        if (!aura) {
+          aura = doc.createElement('div');
+          aura.id = 'jadu-cursor-aura';
+          Object.assign(aura.style, {
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            width: '44px',
+            height: '44px',
+            borderRadius: '50%',
+            pointerEvents: 'none',
+            zIndex: '99999',
+            transform: 'translate3d(-120px,-120px,0)',
+            transition: 'width 0.18s ease, height 0.18s ease, border-color 0.2s ease, opacity 0.25s ease',
+            mixBlendMode: 'screen'
+          });
+          doc.body.appendChild(aura);
+        }
+        const isTouch = 'ontouchstart' in win && win.matchMedia('(pointer: coarse)').matches;
+        aura.style.display = (CFG.cursor && !isTouch) ? 'block' : 'none';
+        aura.style.mixBlendMode = CFG.isDark ? 'screen' : 'multiply';
+        aura.style.border = `1.5px solid rgba(${CFG.rgb1}, ${CFG.isDark ? 0.65 : 0.45})`;
+        aura.style.background = `radial-gradient(circle, rgba(${CFG.rgb1}, ${CFG.isDark ? 0.26 : 0.14}) 0%, rgba(${CFG.rgb2}, 0.06) 58%, transparent 74%)`;
+        aura.style.boxShadow = `0 0 26px rgba(${CFG.rgb1}, ${CFG.isDark ? 0.35 : 0.18})`;
+
+        // 3. Start single animation loop on window.parent
+        if (!win.__JADU_FX_RUNNING__) {
+          win.__JADU_FX_RUNNING__ = true;
+          const ctx = canvas.getContext('2d');
+          let w = 0, h = 0;
+          const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false, down: false, hover: false };
+          const nodes = [];
+          const NODE_COUNT = 54;
+
+          function resize() {
+            const dpr = Math.min(win.devicePixelRatio || 1, 2);
+            w = win.innerWidth;
+            h = win.innerHeight;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+
+          function seedNodes() {
+            nodes.length = 0;
+            for (let i = 0; i < NODE_COUNT; i++) {
+              // Favor outer flanks and corners like the orbital mockup while keeping subtle center stars
+              const cluster = Math.random();
+              let x = Math.random() * w;
+              let y = Math.random() * h;
+              if (cluster < 0.36) {
+                x = w * (0.68 + Math.random() * 0.34);
+                y = h * (0.02 + Math.random() * 0.48);
+              } else if (cluster < 0.72) {
+                x = w * (Math.random() * 0.32);
+                y = h * (0.50 + Math.random() * 0.50);
+              }
+              nodes.push({
+                x, y,
+                vx: (Math.random() - 0.5) * 0.28,
+                vy: (Math.random() - 0.5) * 0.28,
+                r: 1.4 + Math.random() * 2.2,
+                alt: Math.random() > 0.5
+              });
+            }
+          }
+
+          resize();
+          seedNodes();
+          win.addEventListener('resize', () => { resize(); seedNodes(); });
+
+          doc.addEventListener('mousemove', (e) => {
+            mouse.tx = e.clientX;
+            mouse.ty = e.clientY;
+            mouse.active = true;
+            const target = e.target;
+            mouse.hover = !!(target && target.closest && target.closest('button, a, input, textarea, [role="button"], [data-baseweb="select"]'));
+          }, { passive: true });
+
+          doc.addEventListener('mouseleave', () => { mouse.active = false; });
+          doc.addEventListener('mousedown', () => { mouse.down = true; });
+          doc.addEventListener('mouseup', () => { mouse.down = false; });
+
+          function tick() {
+            const c = win.__JADU_FX_CFG__ || CFG;
+            if (mouse.active) {
+              mouse.x += (mouse.tx - mouse.x) * 0.22;
+              mouse.y += (mouse.ty - mouse.y) * 0.22;
+              const auraEl = doc.getElementById('jadu-cursor-aura');
+              if (auraEl && c.cursor) {
+                const sz = mouse.down ? 34 : (mouse.hover ? 56 : 42);
+                auraEl.style.width = sz + 'px';
+                auraEl.style.height = sz + 'px';
+                auraEl.style.opacity = '1';
+                auraEl.style.transform = `translate3d(${mouse.x - sz / 2}px, ${mouse.y - sz / 2}px, 0)`;
+              }
+            } else {
+              const auraEl = doc.getElementById('jadu-cursor-aura');
+              if (auraEl) auraEl.style.opacity = '0';
+            }
+
+            if (c.constellation) {
+              ctx.clearRect(0, 0, w, h);
+              const linkDist = 155;
+              const cursorDist = 185;
+              const baseAlpha = c.isDark ? 0.32 : 0.20;
+
+              for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                n.x += n.vx;
+                n.y += n.vy;
+                if (n.x < -20) n.x = w + 20;
+                if (n.x > w + 20) n.x = -20;
+                if (n.y < -20) n.y = h + 20;
+                if (n.y > h + 20) n.y = -20;
+
+                // Subtle magnetic drift near cursor
+                if (mouse.active) {
+                  const dx = mouse.x - n.x;
+                  const dy = mouse.y - n.y;
+                  const dist = Math.hypot(dx, dy);
+                  if (dist > 28 && dist < cursorDist) {
+                    const pull = (1 - dist / cursorDist) * 0.014;
+                    n.x += dx * pull;
+                    n.y += dy * pull;
+                  }
+                }
+              }
+
+              // Draw constellation edges
+              for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                  const dx = nodes[i].x - nodes[j].x;
+                  const dy = nodes[i].y - nodes[j].y;
+                  const d = Math.hypot(dx, dy);
+                  if (d < linkDist) {
+                    const alpha = (1 - d / linkDist) * baseAlpha;
+                    ctx.strokeStyle = `rgba(${c.rgb1}, ${alpha.toFixed(3)})`;
+                    ctx.lineWidth = 0.9;
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[i].x, nodes[i].y);
+                    ctx.lineTo(nodes[j].x, nodes[j].y);
+                    ctx.stroke();
+                  }
+                }
+              }
+
+              // Draw interactive cursor filaments & node halos
+              for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                let boost = 0;
+                if (mouse.active) {
+                  const d = Math.hypot(mouse.x - n.x, mouse.y - n.y);
+                  if (d < cursorDist) {
+                    boost = 1 - d / cursorDist;
+                    ctx.strokeStyle = `rgba(${c.rgb1}, ${(boost * (c.isDark ? 0.55 : 0.35)).toFixed(3)})`;
+                    ctx.lineWidth = 1.15;
+                    ctx.beginPath();
+                    ctx.moveTo(n.x, n.y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.stroke();
+                  }
+                }
+                const rgb = n.alt ? c.rgb2 : c.rgb1;
+                const glowR = n.r + boost * 3.2;
+                ctx.fillStyle = `rgba(${rgb}, ${(0.42 + boost * 0.55).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            win.requestAnimationFrame(tick);
+          }
+          win.requestAnimationFrame(tick);
+        }
+      } catch (e) {}
+    })();
+    </script>
+    """.replace("__CFG__", cfg_json)
+
+    components.html(js_template, height=0, width=0)
+
+
+# =========================================================
+# 5. INTERACTIVE CLIENT-SIDE WIDGETS
 # =========================================================
 def render_3d_flashcard_deck(cards: list[FlashcardItem], t: dict):
     cards_json = json.dumps([c.model_dump() for c in cards]).replace("</", "<\\/")
@@ -541,7 +833,7 @@ def render_3d_flashcard_deck(cards: list[FlashcardItem], t: dict):
           * {{ box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }}
           body {{ margin: 0; padding: 4px; background: transparent; color: {t['text']}; user-select: none; }}
           .top-row {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }}
-          .pill {{ font-family: monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px;
+          .pill {{ font-family: monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px;
                    background: {t['accent_soft']}; color: {t['accent']}; border: 1px solid {t['border_hover']}; font-weight: 700; }}
           .bar-wrap {{ flex: 1; min-width: 140px; height: 6px; background: {t['border']}; border-radius: 99px; overflow: hidden; }}
           .bar-fill {{ height: 100%; background: linear-gradient(90deg, {t['accent']}, {t['accent_2']}); width: 0%; transition: width 0.3s ease; }}
@@ -554,30 +846,30 @@ def render_3d_flashcard_deck(cards: list[FlashcardItem], t: dict):
           .card.flipped {{ transform: rotateY(180deg); }}
           .face {{
             position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-            border-radius: 22px; padding: 28px 34px;
+            border-radius: 26px; padding: 28px 34px;
             display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
             border: 1px solid {t['border']};
-            box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+            box-shadow: 0 20px 44px rgba(0,0,0,0.22);
           }}
           .front {{ background: {t['surface_solid']}; }}
-          .back {{ background: {t['surface_alt']}; transform: rotateY(180deg); border-color: {t['accent']}; }}
+          .back {{ background: {t['surface_alt_solid']}; transform: rotateY(180deg); border-color: {t['accent']}; }}
           .face-head {{ width: 100%; display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 0.1em;
                         text-transform: uppercase; color: {t['muted']}; font-family: monospace; }}
           .face-body {{ font-size: 19px; font-weight: 600; line-height: 1.55; max-width: 720px; overflow-y: auto; max-height: 180px; padding: 4px; }}
           .face-foot {{ font-size: 11px; color: {t['muted']}; }}
           .controls {{ display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }}
           button {{
-            padding: 9px 14px; border-radius: 10px; border: 1px solid {t['border']};
+            padding: 9px 16px; border-radius: 999px; border: 1px solid {t['border']};
             background: {t['surface_solid']}; color: {t['text']}; font-weight: 600; font-size: 13px;
-            cursor: pointer; transition: all 0.15s ease;
+            cursor: pointer; transition: all 0.16s ease;
           }}
           button:hover {{ border-color: {t['accent']}; color: {t['accent']}; transform: translateY(-1px); }}
-          button.primary {{ background: linear-gradient(135deg, {t['accent']}, {t['accent_2']}); color: #fff; border: none; }}
-          button.primary:hover {{ opacity: 0.92; color: #fff; }}
+          button.primary {{ background: linear-gradient(135deg, {t['accent']}, {t['accent_2']}); color: #fff; border: none; box-shadow: 0 6px 20px {t['accent_soft']}; }}
+          button.primary:hover {{ opacity: 0.94; color: #fff; }}
           button.rate-hard {{ border-color: {t['danger']}; color: {t['danger']}; }}
           button.rate-good {{ border-color: {t['amber']}; color: {t['amber']}; }}
           button.rate-easy {{ border-color: {t['accent']}; color: {t['accent']}; }}
-          .kbd {{ font-family: monospace; font-size: 11px; padding: 2px 5px; border-radius: 4px; border: 1px solid {t['border']}; opacity: 0.85; }}
+          .kbd {{ font-family: monospace; font-size: 11px; padding: 2px 6px; border-radius: 999px; border: 1px solid {t['border']}; opacity: 0.85; }}
         </style>
         </head>
         <body>
@@ -692,23 +984,23 @@ def render_3d_flashcard_deck(cards: list[FlashcardItem], t: dict):
 def render_pomodoro_widget(t: dict):
     components.html(
         f"""
-        <div style="font-family:'JetBrains Mono',monospace;background:{t['surface_alt']};border:1px solid {t['border']};
-                    border-radius:12px;padding:12px;color:{t['text']};text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace;background:{t['surface_alt_solid']};border:1px solid {t['border']};
+                    border-radius:18px;padding:14px;color:{t['text']};text-align:center;">
           <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:{t['muted']};margin-bottom:4px;">
             POMODORO FOCUS
           </div>
           <div id="clock" style="font-size:28px;font-weight:700;letter-spacing:0.04em;color:{t['accent']};">25:00</div>
-          <div style="display:flex;gap:6px;margin-top:8px;justify-content:center;">
+          <div style="display:flex;gap:6px;margin-top:10px;justify-content:center;">
             <button onclick="toggleTimer()" id="btnToggle"
-              style="flex:1;padding:6px;border-radius:8px;border:none;background:{t['accent']};color:#fff;font-weight:700;cursor:pointer;font-size:11px;">
+              style="flex:1;padding:7px;border-radius:999px;border:none;background:linear-gradient(135deg,{t['accent']},{t['accent_2']});color:#fff;font-weight:700;cursor:pointer;font-size:11px;">
               START
             </button>
             <button onclick="resetTimer(25)"
-              style="padding:6px 8px;border-radius:8px;border:1px solid {t['border']};background:transparent;color:{t['text']};cursor:pointer;font-size:11px;">
+              style="padding:7px 10px;border-radius:999px;border:1px solid {t['border']};background:transparent;color:{t['text']};cursor:pointer;font-size:11px;">
               25m
             </button>
             <button onclick="resetTimer(50)"
-              style="padding:6px 8px;border-radius:8px;border:1px solid {t['border']};background:transparent;color:{t['text']};cursor:pointer;font-size:11px;">
+              style="padding:7px 10px;border-radius:999px;border:1px solid {t['border']};background:transparent;color:{t['text']};cursor:pointer;font-size:11px;">
               50m
             </button>
           </div>
@@ -730,19 +1022,19 @@ def render_pomodoro_widget(t: dict):
           function resetTimer(mins) {{ clearInterval(iv); running = false; secs = mins * 60; document.getElementById('btnToggle').textContent = 'START'; draw(); }}
         </script>
         """,
-        height=118,
+        height=124,
     )
 
 def render_exam_stopwatch(t: dict):
     components.html(
         f"""
         <div style="font-family:'JetBrains Mono',monospace;display:flex;align-items:center;justify-content:space-between;
-                    background:{t['surface_alt']};border:1px solid {t['border']};border-radius:10px;padding:8px 14px;color:{t['text']};">
-          <span style="font-size:11px;color:{t['muted']};letter-spacing:0.08em;">⏱ CLOCK</span>
-          <span id="sw" style="font-size:18px;font-weight:700;color:{t['amber']};">00:00</span>
+                    background:{t['surface_alt_solid']};border:1px solid {t['border']};border-radius:999px;padding:7px 16px;color:{t['text']};">
+          <span style="font-size:11px;color:{t['muted']};letter-spacing:0.08em;">EXAM CLOCK</span>
+          <span id="sw" style="font-size:17px;font-weight:700;color:{t['accent']};">00:00</span>
           <div style="display:flex;gap:6px;">
-            <button onclick="swToggle()" id="swBtn" style="padding:4px 10px;border-radius:6px;border:none;background:{t['accent']};color:#fff;font-size:11px;font-weight:700;cursor:pointer;">Start</button>
-            <button onclick="swReset()" style="padding:4px 10px;border-radius:6px;border:1px solid {t['border']};background:transparent;color:{t['text']};font-size:11px;cursor:pointer;">Reset</button>
+            <button onclick="swToggle()" id="swBtn" style="padding:5px 12px;border-radius:999px;border:none;background:linear-gradient(135deg,{t['accent']},{t['accent_2']});color:#fff;font-size:11px;font-weight:700;cursor:pointer;">Start</button>
+            <button onclick="swReset()" style="padding:5px 12px;border-radius:999px;border:1px solid {t['border']};background:transparent;color:{t['text']};font-size:11px;cursor:pointer;">Reset</button>
           </div>
         </div>
         <script>
@@ -755,7 +1047,7 @@ def render_exam_stopwatch(t: dict):
           function swReset() {{ clearInterval(h); r = false; e = 0; document.getElementById('swBtn').textContent = 'Start'; swDraw(); }}
         </script>
         """,
-        height=54,
+        height=52,
     )
 
 def render_browser_tts_button(script_text: str, t: dict):
@@ -763,13 +1055,13 @@ def render_browser_tts_button(script_text: str, t: dict):
     components.html(
         f"""
         <div style="display:flex;gap:8px;font-family:system-ui,sans-serif;">
-          <button onclick="speakNow()" style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid {t['border']};
-                  background:{t['surface_alt']};color:{t['text']};font-weight:600;cursor:pointer;font-size:13px;">
-            🔊 Instant Browser Read-Aloud (Zero Quota)
+          <button onclick="speakNow()" style="flex:1;padding:10px 16px;border-radius:999px;border:1px solid {t['border']};
+                  background:{t['surface_alt_solid']};color:{t['text']};font-weight:600;cursor:pointer;font-size:13px;">
+            Instant Browser Read-Aloud (Zero Quota)
           </button>
-          <button onclick="window.speechSynthesis.cancel()" style="padding:10px 14px;border-radius:10px;border:1px solid {t['border']};
+          <button onclick="window.speechSynthesis.cancel()" style="padding:10px 16px;border-radius:999px;border:1px solid {t['border']};
                   background:transparent;color:{t['muted']};cursor:pointer;font-size:13px;">
-            ⏹ Stop
+            Stop
           </button>
         </div>
         <script>
@@ -830,14 +1122,18 @@ def render_empty_state(title: str, subtitle: str):
     _, mid, _ = st.columns([1, 2.2, 1])
     with mid:
         with st.container(border=True):
-            st.markdown(f"<div style='text-align:center;padding:1.2rem 0.5rem;'><h3>{title}</h3><p style='opacity:0.75;'>{subtitle}</p></div>", unsafe_allow_html=True)
-            if st.button("Go to Forge Studio →", type="primary", use_container_width=True):
+            st.markdown(
+                f"<div style='text-align:center;padding:1.2rem 0.5rem;'><h3>{title}</h3>"
+                f"<p style='opacity:0.78;'>{subtitle}</p></div>",
+                unsafe_allow_html=True,
+            )
+            if st.button("Go to Forge Studio", icon=":material/auto_awesome:", type="primary", use_container_width=True):
                 st.session_state._pending_workspace = "Forge"
                 st.rerun()
 
 
 # =========================================================
-# 5. SESSION STATE & CRASH-PROOF NAVIGATION
+# 6. SESSION STATE & CRASH-PROOF NAVIGATION
 # =========================================================
 WORKSPACES = ["Forge", "Atlas", "Recall", "Feynman", "Arena", "Audio", "Lab"]
 
@@ -873,6 +1169,9 @@ GOAL_OPTIONS = [
 
 INIT_STATE = {
     "theme_name": "Midnight Aurora",
+    "backdrop_mode": "Neural Constellation + Photo",
+    "cursor_aura": True,
+    "custom_bg_url": "",
     "workspace": "Forge",
     "workspace_nav": "Forge",
     "_pending_workspace": None,
@@ -907,13 +1206,13 @@ if st.session_state._pending_workspace:
 
 
 # =========================================================
-# 6. SIDEBAR — CLEAN ACCORDION DRAWER (COLLAPSED BY DEFAULT)
+# 7. SIDEBAR — CLEAN COLLAPSIBLE STUDIO DRAWER
 # =========================================================
 with st.sidebar:
-    st.markdown("### ◈ JADU Studio Controls")
-    st.caption("Configure your profile, AI engine, or saved study sessions.")
+    st.markdown("### ◈ JADU Studio")
+    st.caption("Academic profile, AI engine & session vault.")
 
-    with st.expander("🎓 Academic Profile", expanded=True):
+    with st.expander("Academic Profile", icon=":material/school:", expanded=True):
         academic_level = st.selectbox(
             "Academic Level",
             LEVEL_OPTIONS,
@@ -944,7 +1243,7 @@ with st.sidebar:
         st.session_state.assessment_goal = assessment_goal
         q_count = st.slider("Assessment Questions", 4, 10, 5)
 
-    with st.expander("⚡ Gemini AI Engine", expanded=False):
+    with st.expander("Gemini AI Engine", icon=":material/tune:", expanded=False):
         model_id = st.selectbox(
             "Model",
             options=[
@@ -966,12 +1265,13 @@ with st.sidebar:
         if not api_key:
             api_key = st.text_input("Gemini API Key", type="password", help="Kept only for this session.")
 
-    with st.expander("💾 Study Vault (Save / Load)", expanded=False):
+    with st.expander("Study Vault (Save / Load)", icon=":material/folder:", expanded=False):
         if st.session_state.module is not None:
             vault_json = export_vault_json(academic_level, discipline, course_focus, assessment_goal)
             safe_name = "".join(c if c.isalnum() else "_" for c in st.session_state.module.title.lower())[:26]
             st.download_button(
-                "⬇️ Save Session (.json)",
+                "Save Session (.json)",
+                icon=":material/download:",
                 data=vault_json,
                 file_name=f"jadu_{safe_name}.json",
                 mime="application/json",
@@ -995,29 +1295,49 @@ with st.sidebar:
                     st.session_state.discipline = prof["discipline"]
                 st.session_state.course_focus = prof.get("course_focus", "")
                 st.session_state._pending_workspace = "Atlas"
-                st.toast("Study Vault restored!", icon="📂")
+                st.toast("Study Vault restored!")
                 st.rerun()
             except Exception as exc:
                 st.error(f"Invalid session file: {exc}")
 
     st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("↺ Reset Workspace", use_container_width=True):
+    if st.button("Reset Workspace", icon=":material/refresh:", use_container_width=True):
         keep_theme = st.session_state.theme_name
+        keep_bg = st.session_state.backdrop_mode
         for k, v in INIT_STATE.items():
             st.session_state[k] = v
         st.session_state.theme_name = keep_theme
+        st.session_state.backdrop_mode = keep_bg
         st.rerun()
 
 t = THEMES[st.session_state.theme_name]
+bg_photo = st.session_state.custom_bg_url.strip() or BACKDROP_PHOTOS[st.session_state.theme_name]
+use_photo = st.session_state.backdrop_mode in ("Neural Constellation + Photo", "Atmospheric Photo Only")
+use_constellation = st.session_state.backdrop_mode in ("Neural Constellation + Photo", "Neural Constellation Only")
+
+bg_layer_css = (
+    f"background-color: {t['bg_base']}; "
+    f"background-image: {t['bg_overlay']}, url('{bg_photo}'); "
+    f"background-size: cover; background-position: center; background-attachment: fixed;"
+    if use_photo
+    else f"background-color: {t['bg_base']}; background-image: {t['bg_overlay']}; background-attachment: fixed;"
+)
 
 
 # =========================================================
-# 7. MINIMAL EDITORIAL + GLASS DESIGN SYSTEM CSS
+# 8. ORBITAL GLASS & CIRCULAR PILL CSS (ZERO RED BLEED)
 # =========================================================
 st.markdown(
     f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+    :root {{
+        --jadu-accent: {t['accent']};
+        --jadu-accent2: {t['accent_2']};
+        --jadu-text: {t['text']};
+        --jadu-muted: {t['muted']};
+    }}
 
     html, body, [class*="css"] {{
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
@@ -1026,24 +1346,38 @@ st.markdown(
     code, pre, .mono {{ font-family: 'JetBrains Mono', monospace !important; }}
 
     .stApp {{
-        {t['bg_css']}
+        {bg_layer_css}
         color: {t['text']};
+    }}
+
+    /* Ensure app layers cleanly above the interactive constellation canvas */
+    [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+        position: relative;
+        z-index: 1;
+        background: transparent !important;
     }}
 
     header[data-testid="stHeader"] {{ background: transparent !important; }}
     footer {{ visibility: hidden; }}
 
     .block-container {{
-        max-width: 1140px;
-        padding-top: 1.25rem;
-        padding-bottom: 4.5rem;
+        max-width: 1120px;
+        padding-top: 1.05rem;
+        padding-bottom: 3.5rem;
     }}
 
-    /* Wider, cleaner sidebar so text never truncates */
+    /* Scrollbars */
+    ::-webkit-scrollbar {{ width: 7px; height: 7px; }}
+    ::-webkit-scrollbar-track {{ background: transparent; }}
+    ::-webkit-scrollbar-thumb {{ background: {t['border']}; border-radius: 999px; }}
+    ::-webkit-scrollbar-thumb:hover {{ background: {t['accent']}; }}
+
+    /* Sidebar Drawer */
     [data-testid="stSidebar"] {{
         min-width: 325px !important;
         background: {t['surface_solid']} !important;
         border-right: 1px solid {t['border']};
+        z-index: 5;
     }}
     [data-testid="stSidebar"] p,
     [data-testid="stSidebar"] label,
@@ -1054,7 +1388,7 @@ st.markdown(
         color: {t['text']} !important;
     }}
 
-    /* High-contrast text across both dark and light themes */
+    /* Consistent Typography Contrast */
     .stMarkdown, .stMarkdown p, .stMarkdown li, label, h1, h2, h3, h4 {{
         color: {t['text']} !important;
     }}
@@ -1062,72 +1396,188 @@ st.markdown(
         color: {t['muted']} !important;
     }}
 
-    /* Refined brand & hero typography */
+    /* Brand & Circular Progress Header */
     .brand-mark {{
-        font-size: 1.35rem;
+        font-size: 1.32rem;
         font-weight: 800;
-        letter-spacing: -0.03em;
+        letter-spacing: -0.025em;
         color: {t['text']};
-        line-height: 1.1;
+        line-height: 1.15;
     }}
-    .brand-mark span {{
+    .brand-mark .diamond {{
+        color: {t['accent']};
+        margin-right: 4px;
+    }}
+    .brand-mark span.os {{
         background: linear-gradient(135deg, {t['accent']}, {t['accent_2']});
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }}
     .brand-meta {{
-        font-size: 0.78rem;
+        font-size: 0.77rem;
         color: {t['muted']};
         margin-top: 2px;
     }}
 
+    .mastery-ring-wrap {{
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: flex-end;
+        width: 100%;
+    }}
+    .mastery-pct {{
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: {t['text']};
+    }}
+    .mastery-sub {{
+        font-size: 0.71rem;
+        color: {t['muted']};
+        line-height: 1.15;
+    }}
+
+    /* Hero Section (Exact Mockup Gradient & Proportions) */
     .forge-hero {{
         text-align: center;
-        margin: 1.4rem auto 1.6rem auto;
-        max-width: 680px;
+        margin: 1.05rem auto 1.25rem auto;
+        max-width: 720px;
     }}
     .forge-title {{
-        font-size: clamp(1.9rem, 4vw, 2.75rem);
+        font-size: clamp(2.05rem, 4.2vw, 2.95rem);
         font-weight: 800;
         letter-spacing: -0.035em;
         line-height: 1.12;
         margin: 0;
-        color: {t['text']};
-    }}
-    .forge-title span {{
-        background: linear-gradient(135deg, {t['accent']}, {t['accent_2']});
+        background: linear-gradient(90deg, {t['accent']} 0%, #60A5FA 48%, {t['accent_2']} 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }}
     .forge-sub {{
         color: {t['muted']};
-        font-size: 0.96rem;
-        margin-top: 0.55rem;
+        font-size: 0.94rem;
+        line-height: 1.5;
+        margin-top: 0.5rem;
     }}
 
-    /* Subtle elevated surfaces (no harsh borders) */
+    /* Frosted Orbital Glass Containers */
     [data-testid="stVerticalBlockBorderWrapper"] {{
         background: {t['surface']} !important;
         backdrop-filter: blur({t['blur']});
         -webkit-backdrop-filter: blur({t['blur']});
         border: 1px solid {t['border']} !important;
-        border-radius: 20px !important;
-        padding: 1.25rem 1.35rem !important;
-        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.10);
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 26px !important;
+        padding: 1.25rem 1.4rem !important;
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition: border-color 0.22s ease, box-shadow 0.22s ease;
     }}
     [data-testid="stVerticalBlockBorderWrapper"]:hover {{
         border-color: {t['border_hover']} !important;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34), 0 0 26px rgba({t['accent_rgb']}, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }}
 
-    /* Clean inputs & selects */
-    .stTextArea textarea, .stTextInput input {{
+    /* === FLOATING CIRCULAR / PILL NAVIGATION DOCK (KILL STREAMLIT RED) === */
+    div[data-testid="stSegmentedControl"] > div {{
+        background: {t['surface']} !important;
+        backdrop-filter: blur({t['blur']});
+        -webkit-backdrop-filter: blur({t['blur']});
+        border: 1px solid {t['border']} !important;
+        border-radius: 999px !important;
+        padding: 4px !important;
+        gap: 5px !important;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    }}
+    div[data-testid="stSegmentedControl"] button {{
+        border-radius: 999px !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        color: {t['muted']} !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        padding: 0.36rem 0.92rem !important;
+        transition: all 0.18s ease !important;
+    }}
+    div[data-testid="stSegmentedControl"] button:hover {{
+        color: {t['text']} !important;
+        background: {t['pill_bg']} !important;
+        border-color: {t['border']} !important;
+    }}
+    div[data-testid="stSegmentedControl"] button[aria-pressed="true"],
+    div[data-testid="stSegmentedControl"] button[data-testid="stBaseButton-segmented_controlActive"] {{
+        background: linear-gradient(135deg, rgba({t['accent_rgb']}, 0.22), rgba({t['accent2_rgb']}, 0.20)) !important;
+        color: {t['text']} !important;
+        border: 1.5px solid {t['accent']} !important;
+        box-shadow: 0 0 18px rgba({t['accent_rgb']}, 0.38), inset 0 0 10px rgba({t['accent_rgb']}, 0.16) !important;
+    }}
+
+    /* === PILL-SHAPED RADIO CONTROLS (ZERO RED DOT) === */
+    div[data-testid="stRadio"] > div[role="radiogroup"] {{
+        gap: 8px !important;
+        flex-wrap: wrap;
+    }}
+    div[data-testid="stRadio"] label[data-baseweb="radio"] {{
+        background: {t['pill_bg']} !important;
+        border: 1px solid {t['border']} !important;
+        border-radius: 999px !important;
+        padding: 0.34rem 0.9rem !important;
+        margin: 0 !important;
+        transition: all 0.18s ease !important;
+    }}
+    div[data-testid="stRadio"] label[data-baseweb="radio"]:hover {{
+        border-color: {t['border_hover']} !important;
+    }}
+    div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {{
+        background: rgba({t['accent_rgb']}, 0.14) !important;
+        border-color: {t['accent']} !important;
+        box-shadow: 0 0 14px rgba({t['accent_rgb']}, 0.22) !important;
+    }}
+    div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {{
+        border-color: {t['accent']} !important;
+    }}
+    div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) > div:first-child {{
+        background-color: {t['accent']} !important;
+        border-color: {t['accent']} !important;
+    }}
+
+    /* === PILL-WRAPPED TOGGLE (ZERO RED) === */
+    div[data-testid="stCheckbox"] {{
+        display: flex;
+        justify-content: flex-end;
+    }}
+    div[data-testid="stCheckbox"] label {{
+        background: {t['pill_bg']} !important;
+        border: 1px solid {t['border']} !important;
+        border-radius: 999px !important;
+        padding: 0.32rem 0.85rem !important;
+        gap: 0.5rem !important;
+        transition: border-color 0.18s ease;
+    }}
+    div[data-testid="stCheckbox"] label:hover {{
+        border-color: {t['border_hover']} !important;
+    }}
+    div[data-testid="stCheckbox"] label:has(input:checked) > div:first-child {{
+        background-color: {t['accent']} !important;
+    }}
+
+    /* === MODERN ROUNDED INPUTS & SELECTS === */
+    .stTextArea textarea {{
         background-color: {t['surface_alt']} !important;
         color: {t['text']} !important;
         border: 1px solid {t['border']} !important;
-        border-radius: 14px !important;
-        font-size: 0.96rem !important;
+        border-radius: 18px !important;
+        font-size: 0.95rem !important;
         line-height: 1.6 !important;
+        padding: 0.9rem 1.05rem !important;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }}
+    .stTextInput input {{
+        background-color: {t['surface_alt']} !important;
+        color: {t['text']} !important;
+        border: 1px solid {t['border']} !important;
+        border-radius: 999px !important;
+        padding: 0.55rem 1.05rem !important;
+        font-size: 0.93rem !important;
     }}
     .stTextArea textarea::placeholder, .stTextInput input::placeholder {{
         color: {t['muted']} !important;
@@ -1135,60 +1585,103 @@ st.markdown(
     }}
     .stTextArea textarea:focus, .stTextInput input:focus {{
         border-color: {t['accent']} !important;
-        box-shadow: 0 0 0 2px {t['accent_soft']} !important;
+        box-shadow: 0 0 0 2px rgba({t['accent_rgb']}, 0.24) !important;
     }}
     div[data-baseweb="select"] > div {{
         background-color: {t['surface_alt']} !important;
         color: {t['text']} !important;
         border-color: {t['border']} !important;
-        border-radius: 11px !important;
+        border-radius: 999px !important;
+        padding-left: 0.45rem !important;
     }}
     div[data-baseweb="popover"] > div {{
         background-color: {t['surface_solid']} !important;
         border: 1px solid {t['border']} !important;
-        border-radius: 16px !important;
+        border-radius: 20px !important;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35) !important;
     }}
 
-    /* Primary & secondary buttons */
+    /* === FULL-PILL PRIMARY & SECONDARY BUTTONS === */
     .stButton > button[kind="primary"] {{
-        background: linear-gradient(135deg, {t['accent']} 0%, {t['accent_2']} 100%) !important;
+        background: linear-gradient(90deg, {t['accent']} 0%, #3B82F6 48%, {t['accent_2']} 100%) !important;
         color: #FFFFFF !important;
-        border: none !important;
-        border-radius: 12px !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        border-radius: 999px !important;
         font-weight: 700 !important;
-        min-height: 2.75rem;
-        box-shadow: 0 6px 20px {t['accent_soft']};
-        transition: transform 0.15s ease, opacity 0.15s ease;
+        font-size: 0.92rem !important;
+        min-height: 2.8rem;
+        box-shadow: 0 0 26px rgba({t['accent_rgb']}, 0.38), 0 8px 20px rgba(0, 0, 0, 0.25);
+        transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.16s ease;
     }}
     .stButton > button[kind="primary"]:hover {{
-        transform: translateY(-1px);
-        opacity: 0.94;
+        transform: translateY(-1.5px);
+        filter: brightness(1.06);
+        box-shadow: 0 0 34px rgba({t['accent_rgb']}, 0.56), 0 10px 24px rgba(0, 0, 0, 0.30);
     }}
 
     .stButton > button[kind="secondary"],
     .stDownloadButton > button,
     [data-testid="stPopover"] > button {{
         background: {t['surface']} !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
         color: {t['text']} !important;
         border: 1px solid {t['border']} !important;
-        border-radius: 11px !important;
+        border-radius: 999px !important;
         font-weight: 600 !important;
-        font-size: 0.86rem !important;
-        transition: all 0.15s ease;
+        font-size: 0.84rem !important;
+        padding: 0.42rem 0.95rem !important;
+        transition: all 0.16s ease !important;
     }}
     .stButton > button[kind="secondary"]:hover,
     .stDownloadButton > button:hover,
     [data-testid="stPopover"] > button:hover {{
         border-color: {t['accent']} !important;
         color: {t['accent']} !important;
+        box-shadow: 0 0 16px rgba({t['accent_rgb']}, 0.24) !important;
+        transform: translateY(-1px);
     }}
 
-    /* KPI cards & subtle callouts */
+    /* === PILL TABS, SLIDERS & PROGRESS === */
+    .stTabs [data-baseweb="tab-list"] {{
+        gap: 6px;
+        background: {t['surface']};
+        padding: 5px;
+        border-radius: 999px;
+        border: 1px solid {t['border']};
+        width: fit-content;
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        border-radius: 999px !important;
+        padding: 0.42rem 1rem !important;
+        color: {t['muted']} !important;
+        font-weight: 600;
+        border: none !important;
+    }}
+    .stTabs [aria-selected="true"] {{
+        background: linear-gradient(135deg, rgba({t['accent_rgb']}, 0.22), rgba({t['accent2_rgb']}, 0.22)) !important;
+        color: {t['text']} !important;
+        border: 1px solid {t['accent']} !important;
+    }}
+    .stTabs [data-baseweb="tab-highlight"] {{ display: none !important; }}
+
+    [data-testid="stProgressBar"] > div > div > div {{
+        background: linear-gradient(90deg, {t['accent']}, {t['accent_2']}) !important;
+        border-radius: 999px !important;
+    }}
+
+    /* KPI Cards & Callouts */
     .kpi-card {{
         background: {t['surface']};
+        backdrop-filter: blur({t['blur']});
         border: 1px solid {t['border']};
-        border-radius: 15px;
-        padding: 0.9rem 1.1rem;
+        border-radius: 22px;
+        padding: 0.95rem 1.2rem;
+        transition: border-color 0.18s ease, transform 0.18s ease;
+    }}
+    .kpi-card:hover {{
+        border-color: {t['accent']};
+        transform: translateY(-2px);
     }}
     .kpi-val {{
         font-family: 'JetBrains Mono', monospace;
@@ -1206,10 +1699,10 @@ st.markdown(
 
     .os-chip {{
         font-family: 'JetBrains Mono', monospace;
-        font-size: 0.74rem;
-        padding: 0.25rem 0.65rem;
+        font-size: 0.73rem;
+        padding: 0.28rem 0.75rem;
         border-radius: 999px;
-        background: {t['surface_alt']};
+        background: {t['pill_bg']};
         border: 1px solid {t['border']};
         color: {t['muted']};
     }}
@@ -1224,40 +1717,44 @@ st.markdown(
     .callout-amber {{
         background: {t['amber_soft']};
         border-left: 3px solid {t['amber']};
-        padding: 0.65rem 0.9rem;
-        border-radius: 0 10px 10px 0;
-        margin-top: 0.55rem;
+        padding: 0.7rem 1rem;
+        border-radius: 0 14px 14px 0;
+        margin-top: 0.6rem;
         font-size: 0.9rem;
         color: {t['text']};
     }}
     .callout-accent {{
         background: {t['accent_soft']};
         border-left: 3px solid {t['accent']};
-        padding: 0.65rem 0.9rem;
-        border-radius: 0 10px 10px 0;
-        margin-top: 0.55rem;
+        padding: 0.7rem 1rem;
+        border-radius: 0 14px 14px 0;
+        margin-top: 0.6rem;
         font-size: 0.9rem;
         color: {t['text']};
     }}
 
-    .section-divider {{
+    .subtle-sep {{
         height: 1px;
-        background: {t['border']};
-        margin: 0.45rem 0 1.1rem 0;
+        background: linear-gradient(90deg, transparent, {t['border']}, transparent);
+        margin: 0.5rem 0 0.85rem 0;
     }}
 
     @media (max-width: 768px) {{
-        .block-container {{ padding: 0.9rem 0.75rem 3.5rem 0.75rem !important; }}
-        [data-testid="stVerticalBlockBorderWrapper"] {{ padding: 0.9rem !important; border-radius: 16px !important; }}
+        .block-container {{ padding: 0.8rem 0.75rem 3.2rem 0.75rem !important; }}
+        [data-testid="stVerticalBlockBorderWrapper"] {{ padding: 0.95rem !important; border-radius: 20px !important; }}
+        .mastery-ring-wrap {{ justify-content: flex-start; }}
     }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
+# Mount interactive 60fps constellation canvas & glowing circular cursor
+inject_interactive_atmosphere(t, enable_constellation=use_constellation, enable_cursor=st.session_state.cursor_aura)
+
 
 # =========================================================
-# 8. SLIM TOP NAVIGATION BAR (ZERO CLUTTER)
+# 9. ORBITAL TOP BAR + CIRCULAR MASTERY RING + PILL DOCK
 # =========================================================
 mod: StudyModule | None = st.session_state.module
 short_level = academic_level.split("(")[0].strip()
@@ -1270,44 +1767,76 @@ stages = [
 ]
 mastery_pct = int((sum(done for _, done in stages) / len(stages)) * 100)
 
-nav_brand, nav_spacer, nav_mastery, nav_focus, nav_theme = st.columns([2.6, 0.8, 0.95, 0.75, 0.85], vertical_alignment="center")
+nav_brand, nav_ring, nav_focus, nav_theme = st.columns([2.55, 1.35, 1.05, 1.35], vertical_alignment="center")
 
 with nav_brand:
-    active_topic_hint = f" · {mod.title[:30]}" if mod else ""
+    active_topic_hint = f" · {mod.title[:26]}" if mod else ""
     st.markdown(
-        f"<div class='brand-mark'>◈ JADU <span>OS</span></div>"
+        f"<div class='brand-mark'><span class='diamond'>◈</span> JADU <span class='os'>OS</span></div>"
         f"<div class='brand-meta'>{html.escape(short_level)} · {html.escape(subject_label)}{html.escape(active_topic_hint)}</div>",
         unsafe_allow_html=True,
     )
 
-with nav_mastery:
-    with st.popover(f"◎ {mastery_pct}%", use_container_width=True):
-        st.markdown("##### Session Mastery")
-        st.progress(mastery_pct / 100)
-        for lbl, done in stages:
-            st.markdown(f"{'✅' if done else '○'} {lbl}")
-        st.caption("Open the left sidebar (`>`) to adjust academic profile, AI model, or Save/Load Vault.")
+with nav_ring:
+    ring_svg = svg_circular_ring(mastery_pct, t["accent"], t["accent_2"], t["border"], size=36, stroke=3.2)
+    r_c1, r_c2 = st.columns([0.55, 1.15], vertical_alignment="center")
+    with r_c1:
+        st.markdown(f"<div style='display:flex;justify-content:flex-end;'>{ring_svg}</div>", unsafe_allow_html=True)
+    with r_c2:
+        with st.popover(f"{mastery_pct}% Mastery", use_container_width=True):
+            st.markdown("##### Session Mastery")
+            st.progress(mastery_pct / 100)
+            for lbl, done in stages:
+                st.markdown(f"{'●' if done else '○'} {lbl}")
+            st.caption("Open the left sidebar (`>>`) to configure your academic profile, AI model, or Save/Load Vault.")
 
 with nav_focus:
-    with st.popover("⏱️ Focus", use_container_width=True):
+    with st.popover("Focus · 25:00", icon=":material/timer:", use_container_width=True):
         render_pomodoro_widget(t)
 
 with nav_theme:
-    with st.popover("🎨 Theme", use_container_width=True):
+    with st.popover(f"Theme · {st.session_state.theme_name.split()[0]}", icon=":material/palette:", use_container_width=True):
         st.markdown("##### Studio Theme")
-        for t_name, t_cfg in THEMES.items():
+        for t_name in THEMES:
             prefix = "● " if t_name == st.session_state.theme_name else "○ "
             if st.button(f"{prefix}{t_name}", key=f"theme_pick_{t_name}", use_container_width=True):
                 st.session_state.theme_name = t_name
                 st.rerun()
 
-st.markdown("<div class='section-divider'></div>", unsafe_allow_html=True)
+        st.divider()
+        st.markdown("##### Interactive Backdrop")
+        bg_choice = st.selectbox(
+            "Backdrop Style",
+            ["Neural Constellation + Photo", "Neural Constellation Only", "Atmospheric Photo Only", "Minimal Gradient"],
+            index=["Neural Constellation + Photo", "Neural Constellation Only", "Atmospheric Photo Only", "Minimal Gradient"].index(st.session_state.backdrop_mode),
+            label_visibility="collapsed",
+        )
+        if bg_choice != st.session_state.backdrop_mode:
+            st.session_state.backdrop_mode = bg_choice
+            st.rerun()
 
-# Clean centered Workspace Dock
+        aura_on = st.toggle("Interactive Cursor Aura", value=st.session_state.cursor_aura)
+        if aura_on != st.session_state.cursor_aura:
+            st.session_state.cursor_aura = aura_on
+            st.rerun()
+
+        custom_url = st.text_input(
+            "Custom Background Image URL",
+            value=st.session_state.custom_bg_url,
+            placeholder="Optional https://... image URL",
+        )
+        if custom_url != st.session_state.custom_bg_url:
+            st.session_state.custom_bg_url = custom_url
+            st.rerun()
+
+st.markdown("<div class='subtle-sep'></div>", unsafe_allow_html=True)
+
+# Floating Pill Workspace Dock
 if hasattr(st, "segmented_control"):
     picked_ws = st.segmented_control(
         "Workspace",
         options=WORKSPACES,
+        format_func=lambda w: WORKSPACE_META[w],
         key="workspace_nav",
         label_visibility="collapsed",
     )
@@ -1317,6 +1846,7 @@ else:
     active_ws = st.radio(
         "Workspace",
         options=WORKSPACES,
+        format_func=lambda w: WORKSPACE_META[w],
         key="workspace_nav",
         horizontal=True,
         label_visibility="collapsed",
@@ -1325,23 +1855,23 @@ else:
 
 
 # =========================================================
-# WORKSPACE 1: FORGE (UNIFIED CENTERED COMPOSER)
+# WORKSPACE 1: FORGE (ORBITAL UNIFIED COMPOSER)
 # =========================================================
 if st.session_state.workspace == "Forge":
     st.markdown(
-        f"""
+        """
         <div class="forge-hero">
-          <h1 class="forge-title">What are we <span>mastering</span> today?</h1>
-          <div class="forge-sub">Drop a paper, lecture notes, voice brief, or topic — JADU builds your interactive Atlas, 3D Recall deck, Feynman defense, and timed exam.</div>
+          <h1 class="forge-title">What are we mastering today?</h1>
+          <div class="forge-sub">Drop a paper, lecture notes, voice brief, or topic — JADU builds your interactive Atlas,<br/>3D Recall deck, Feynman defense, and timed exam.</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    _, center_col, _ = st.columns([0.55, 4.4, 0.55])
+    _, center_col, _ = st.columns([0.55, 4.5, 0.55])
     with center_col:
         with st.container(border=True):
-            mode_c1, mode_c2 = st.columns([2.4, 1], vertical_alignment="center")
+            mode_c1, mode_c2 = st.columns([2.35, 1.05], vertical_alignment="center")
             with mode_c1:
                 input_mode = st.radio(
                     "Mode",
@@ -1350,7 +1880,7 @@ if st.session_state.workspace == "Forge":
                     label_visibility="collapsed",
                 )
             with mode_c2:
-                use_web = st.toggle("🌐 Web Grounding", value=False)
+                use_web = st.toggle(":material/public: Web Grounding", value=False)
 
             if input_mode == "Topic Name Only":
                 topic_name = st.text_input(
@@ -1368,20 +1898,19 @@ if st.session_state.workspace == "Forge":
                 raw_text_input = st.text_area(
                     "Source Text",
                     value=st.session_state.source_text,
-                    height=185,
+                    height=155,
                     label_visibility="collapsed",
                     placeholder="Paste lecture notes, a research abstract, textbook chapter, statute, or derivation here...",
                 )
 
-            # Integrated Composer Bottom Bar (Attachments + Voice + Primary CTA above the fold!)
             prev_files = st.session_state.get("forge_uploader") or []
             prev_voice = st.session_state.get("forge_voice")
-            file_lbl = f"📎 Files ({len(prev_files)})" if prev_files else "📎 Attach PDF / Image"
-            voice_lbl = "🎙️ Voice ✓" if prev_voice is not None else "🎙️ Voice Brief"
+            file_lbl = f"Files ({len(prev_files)})" if prev_files else "Attach PDF / Image"
+            voice_lbl = "Voice Ready" if prev_voice is not None else "Voice Brief"
 
-            tb1, tb2, tb3 = st.columns([1.25, 1.05, 1.7], vertical_alignment="center")
+            tb1, tb2, tb3 = st.columns([1.25, 1.05, 1.65], vertical_alignment="center")
             with tb1:
-                with st.popover(file_lbl, use_container_width=True):
+                with st.popover(file_lbl, icon=":material/attach_file:", use_container_width=True):
                     st.caption("Upload research papers (PDF), slides, or handwritten notes.")
                     uploaded = st.file_uploader(
                         "Academic Files",
@@ -1391,7 +1920,7 @@ if st.session_state.workspace == "Forge":
                         label_visibility="collapsed",
                     )
             with tb2:
-                with st.popover(voice_lbl, use_container_width=True):
+                with st.popover(voice_lbl, icon=":material/mic:", use_container_width=True):
                     if hasattr(st, "audio_input"):
                         st.caption("Record a spoken summary or research brief.")
                         voice_note = st.audio_input("Voice Brief", key="forge_voice", label_visibility="collapsed")
@@ -1399,31 +1928,31 @@ if st.session_state.workspace == "Forge":
                         voice_note = None
                         st.caption("Requires Streamlit >= 1.40")
             with tb3:
-                forge_clicked = st.button("⚡ Forge Study Module", type="primary", use_container_width=True)
+                forge_clicked = st.button("Forge Study Module", icon=":material/bolt:", type="primary", use_container_width=True)
 
-        # Compact Ghost Preset Pills underneath (zero truncation, zero box clutter)
+        # Compact Pill Sample Bar (Fits Above the Fold)
         st.markdown(
-            f"<div style='text-align:center;font-size:0.78rem;color:{t['muted']};margin:1.1rem 0 0.55rem 0;'>Try a higher-ed sample</div>",
+            f"<div style='text-align:center;font-size:0.78rem;color:{t['muted']};margin:0.85rem 0 0.5rem 0;'>Try a higher-ed sample</div>",
             unsafe_allow_html=True,
         )
         p_cols = st.columns(len(DOMAIN_PRESETS))
         for col, (p_label, p_data) in zip(p_cols, DOMAIN_PRESETS.items()):
             with col:
-                if st.button(p_label, key=f"preset_{p_label}", use_container_width=True):
+                if st.button(p_label, icon=p_data["icon"], key=f"preset_{p_label}", use_container_width=True):
                     st.session_state.academic_level = p_data["level"]
                     st.session_state.discipline = p_data["discipline"]
                     st.session_state.course_focus = p_data["course"]
                     st.session_state.source_text = p_data["text"]
-                    st.toast(f"Loaded {p_label}", icon="⚡")
+                    st.toast(f"Loaded {p_label}")
                     st.rerun()
 
         if forge_clicked:
             if not api_key:
-                st.error("API key missing. Add `GEMINI_KEY` in Streamlit Secrets or open the left sidebar (`>`) under **Gemini AI Engine**.")
+                st.error("API key missing. Add `GEMINI_KEY` in Streamlit Secrets or open the left sidebar (`>>`) under **Gemini AI Engine**.")
             elif not raw_text_input.strip() and not uploaded and not voice_note:
                 st.warning("Enter a topic, paste notes, attach a PDF/image, or record a voice brief first.")
             else:
-                with st.status("⚡ Forging Knowledge Atlas, 3D Recall Deck & Exam Arena...", expanded=True) as status:
+                with st.status("Forging Knowledge Atlas, 3D Recall Deck & Exam Arena...", expanded=True) as status:
                     try:
                         client = get_client(api_key)
                         parts = []
@@ -1514,11 +2043,11 @@ VERIFIED WEB CONTEXT:
                         st.session_state.atlas_visited = True
                         st.session_state._pending_workspace = "Atlas"
 
-                        status.update(label="✅ Module forged!", state="complete", expanded=False)
-                        st.toast("Study Module ready!", icon="◈")
+                        status.update(label="Module forged!", state="complete", expanded=False)
+                        st.toast("Study Module ready!")
                         st.rerun()
                     except Exception as e:
-                        status.update(label="❌ Forge failed", state="error", expanded=True)
+                        status.update(label="Forge failed", state="error", expanded=True)
                         st.error(f"Error: {e}")
 
 
@@ -1530,14 +2059,15 @@ elif st.session_state.workspace == "Atlas":
         render_empty_state("Knowledge Atlas", "Forge a topic or upload material to generate its concept graph, interactive chart, and principle matrix.")
     else:
         st.session_state.atlas_visited = True
-        top_l, top_r1, top_r2 = st.columns([2.8, 0.95, 0.85], vertical_alignment="center")
+        top_l, top_r1, top_r2 = st.columns([2.8, 0.95, 0.9], vertical_alignment="center")
         with top_l:
             st.markdown(f"## {mod.title}")
             st.caption(mod.executive_brief)
         safe_fname = "".join(c if c.isalnum() else "_" for c in subject_label.lower())[:24]
         with top_r1:
             st.download_button(
-                "🖨️ Print Sheet",
+                "Print Sheet",
+                icon=":material/print:",
                 data=build_printable_html(mod, academic_level, subject_label, assessment_goal),
                 file_name=f"jadu_{safe_fname}_sheet.html",
                 mime="text/html",
@@ -1545,7 +2075,8 @@ elif st.session_state.workspace == "Atlas":
             )
         with top_r2:
             st.download_button(
-                "📝 Notes .md",
+                "Notes .md",
+                icon=":material/download:",
                 data=build_markdown_export(mod, academic_level, subject_label, assessment_goal),
                 file_name=f"jadu_{safe_fname}_notes.md",
                 mime="text/markdown",
@@ -1590,7 +2121,7 @@ elif st.session_state.workspace == "Atlas":
                 st.markdown(f"<div class='callout-accent'><b>Insight:</b> {vc.highlight_note}</div>", unsafe_allow_html=True)
 
         st.markdown("<br>", unsafe_allow_html=True)
-        search_q = st.text_input("Filter Atlas", placeholder="🔍 Filter formulas, theorems, or concepts...", label_visibility="collapsed")
+        search_q = st.text_input("Filter Atlas", placeholder="Search formulas, theorems, or concepts...", label_visibility="collapsed")
         q_low = search_q.strip().lower()
 
         filtered_principles = [
@@ -1646,7 +2177,7 @@ elif st.session_state.workspace == "Recall":
 
 
 # =========================================================
-# WORKSPACE 4: FEYNMAN LAB (UNIFIED CLEAN DEFENSE STUDIO)
+# WORKSPACE 4: FEYNMAN DEFENSE LAB
 # =========================================================
 elif st.session_state.workspace == "Feynman":
     st.markdown("### Feynman Defense Lab")
@@ -1669,18 +2200,18 @@ elif st.session_state.workspace == "Feynman":
         )
 
         prev_f_audio = st.session_state.get("feynman_audio_rec")
-        f_aud_lbl = "🎙️ Spoken Defense ✓" if prev_f_audio is not None else "🎙️ Record Spoken Defense"
+        f_aud_lbl = "Spoken Defense Ready" if prev_f_audio is not None else "Record Spoken Defense"
 
-        fc1, fc2 = st.columns([1.15, 2], vertical_alignment="center")
+        fc1, fc2 = st.columns([1.2, 2], vertical_alignment="center")
         with fc1:
-            with st.popover(f_aud_lbl, use_container_width=True):
+            with st.popover(f_aud_lbl, icon=":material/mic:", use_container_width=True):
                 if hasattr(st, "audio_input"):
                     feynman_audio = st.audio_input("Record oral defense", key="feynman_audio_rec", label_visibility="collapsed")
                 else:
                     feynman_audio = None
                     st.caption("Requires Streamlit >= 1.40")
         with fc2:
-            grade_btn = st.button("🔬 Evaluate My Mastery", type="primary", use_container_width=True)
+            grade_btn = st.button("Evaluate My Mastery", icon=":material/science:", type="primary", use_container_width=True)
 
     if grade_btn:
         if not api_key:
@@ -1713,17 +2244,24 @@ Identify strengths, exact misconceptions or logical leaps, where a strict profes
                         ),
                     )
                     st.session_state.feynman_eval = resp.parsed or FeynmanEvaluation.model_validate_json(resp.text)
-                    st.toast("Feynman evaluation ready!", icon="🔬")
+                    st.toast("Feynman evaluation ready!")
                 except Exception as e:
                     st.error(f"Evaluation error: {e}")
 
     ev: FeynmanEvaluation | None = st.session_state.feynman_eval
     if ev:
         st.markdown("<br>", unsafe_allow_html=True)
+        avg_score = int((ev.accuracy_score + ev.clarity_score + ev.rigor_score + ev.completeness_score) / 4)
         r_col1, r_col2 = st.columns([1, 1.35], gap="large")
         with r_col1:
             with st.container(border=True):
-                st.markdown(f"#### Mastery Grade: `{ev.overall_grade}`")
+                ring = svg_circular_ring(avg_score, t["accent"], t["accent_2"], t["border"], size=46, stroke=4.2)
+                st.markdown(
+                    f"<div style='display:flex;align-items:center;gap:12px;margin-bottom:6px;'>{ring}"
+                    f"<div><div style='font-size:1.15rem;font-weight:800;'>Grade: {html.escape(ev.overall_grade)}</div>"
+                    f"<div style='font-size:0.78rem;color:{t['muted']};'>Composite Rigor: {avg_score}%</div></div></div>",
+                    unsafe_allow_html=True,
+                )
                 cats = ["Accuracy", "Clarity", "Rigor", "Completeness", "Accuracy"]
                 vals = [ev.accuracy_score, ev.clarity_score, ev.rigor_score, ev.completeness_score, ev.accuracy_score]
                 radar = go.Figure(go.Scatterpolar(
@@ -1737,7 +2275,7 @@ Identify strengths, exact misconceptions or logical leaps, where a strict profes
                     template=t["plot_template"],
                     paper_bgcolor=t["plot_bg"],
                     polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
-                    height=295,
+                    height=285,
                     margin=dict(l=30, r=30, t=20, b=20),
                 )
                 st.plotly_chart(radar, use_container_width=True)
@@ -1820,7 +2358,7 @@ elif st.session_state.workspace == "Arena":
             b1, b2 = st.columns([2, 1])
             with b1:
                 if not st.session_state.exam_submitted:
-                    if st.button("Submit & Grade Assessment", type="primary", use_container_width=True):
+                    if st.button("Submit & Grade Assessment", icon=":material/check_circle:", type="primary", use_container_width=True):
                         st.session_state.exam_submitted = True
                         existing_qs = {m["question"] for m in st.session_state.mistake_vault}
                         for idx, q in enumerate(mod.exam_questions):
@@ -1834,11 +2372,11 @@ elif st.session_state.workspace == "Arena":
                                     "correct_option": q.options[ans],
                                     "solution": q.solution,
                                 })
-                        st.toast("Assessment graded!", icon="🎯")
+                        st.toast("Assessment graded!")
                         st.rerun()
             with b2:
                 if st.session_state.exam_submitted:
-                    if st.button("Retake Assessment", use_container_width=True):
+                    if st.button("Retake Assessment", icon=":material/refresh:", use_container_width=True):
                         st.session_state.exam_submitted = False
                         st.session_state.exam_answers = {}
                         st.rerun()
@@ -1862,11 +2400,16 @@ elif st.session_state.workspace == "Arena":
                 total_score = correct * pos_m + wrong * neg_m
                 max_score = len(mod.exam_questions) * pos_m
                 acc = int((correct / max(1, correct + wrong)) * 100)
+                acc_ring = svg_circular_ring(acc, t["accent"], t["accent_2"], t["border"], size=44, stroke=4.0)
 
                 st.markdown("<br>", unsafe_allow_html=True)
                 a1, a2, a3 = st.columns(3)
                 a1.markdown(f"<div class='kpi-card'><div class='kpi-val'>{total_score:g} / {max_score:g}</div><div class='kpi-lbl'>Total Score</div></div>", unsafe_allow_html=True)
-                a2.markdown(f"<div class='kpi-card'><div class='kpi-val'>{acc}%</div><div class='kpi-lbl'>Attempt Accuracy</div></div>", unsafe_allow_html=True)
+                a2.markdown(
+                    f"<div class='kpi-card' style='display:flex;align-items:center;gap:12px;'>{acc_ring}"
+                    f"<div><div class='kpi-val'>{acc}%</div><div class='kpi-lbl'>Attempt Accuracy</div></div></div>",
+                    unsafe_allow_html=True,
+                )
                 a3.markdown(f"<div class='kpi-card'><div class='kpi-val'>{correct}✓ · {wrong}✗ · {skipped}–</div><div class='kpi-lbl'>Breakdown</div></div>", unsafe_allow_html=True)
 
                 ch1, ch2 = st.columns(2, gap="medium")
@@ -1874,7 +2417,7 @@ elif st.session_state.workspace == "Arena":
                     donut = go.Figure(go.Pie(
                         labels=["Correct", "Wrong", "Skipped"],
                         values=[correct, wrong, skipped],
-                        hole=0.58,
+                        hole=0.62,
                         marker=dict(colors=[t["accent"], t["danger"], t["muted"]]),
                     ))
                     donut.update_layout(template=t["plot_template"], paper_bgcolor=t["plot_bg"], height=255, margin=dict(t=25, b=10, l=10, r=10), title="Outcome Split")
@@ -1899,7 +2442,7 @@ elif st.session_state.workspace == "Arena":
 
                 vc1, vc2 = st.columns([2, 1])
                 with vc1:
-                    if st.button("⚡ Generate 3-Question Recovery Drill", type="primary", use_container_width=True):
+                    if st.button("Generate 3-Question Recovery Drill", icon=":material/bolt:", type="primary", use_container_width=True):
                         if not api_key:
                             st.error("API key missing.")
                         else:
@@ -1921,7 +2464,7 @@ elif st.session_state.workspace == "Arena":
                                 except Exception as e:
                                     st.error(f"Drill error: {e}")
                 with vc2:
-                    if st.button("Clear Vault", use_container_width=True):
+                    if st.button("Clear Vault", icon=":material/delete:", use_container_width=True):
                         st.session_state.mistake_vault = []
                         st.session_state.recovery_drill = None
                         st.rerun()
@@ -1985,7 +2528,7 @@ elif st.session_state.workspace == "Audio":
             with c3:
                 aud_voice = st.selectbox("Narrator Voice", ["Kore", "Puck", "Fenrir", "Aoede", "Charon"])
 
-            gen_audio_btn = st.button("🎙️ Generate Script & Synthesize Voice", type="primary", use_container_width=True)
+            gen_audio_btn = st.button("Generate Script & Synthesize Voice", icon=":material/graphic_eq:", type="primary", use_container_width=True)
 
         if gen_audio_btn:
             if not api_key:
@@ -2022,12 +2565,12 @@ Rules:
                                 style_note=f"articulate, engaging {academic_level} lecturer explaining clearly and smoothly",
                             )
                             st.session_state.podcast_audio = wav_data
-                            status.update(label="✅ Studio audio ready!", state="complete", expanded=False)
+                            status.update(label="Studio audio ready!", state="complete", expanded=False)
                         except Exception as tts_err:
-                            status.update(label="⚠️ Script ready (browser read-aloud active)", state="complete", expanded=False)
+                            status.update(label="Script ready (browser read-aloud active)", state="complete", expanded=False)
                             st.warning(f"Gemini TTS note: {tts_err}. Use the Instant Browser Read-Aloud player below.")
                     except Exception as e:
-                        status.update(label="❌ Audio generation failed", state="error", expanded=True)
+                        status.update(label="Audio generation failed", state="error", expanded=True)
                         st.error(f"Error: {e}")
 
         if st.session_state.podcast_script:
@@ -2037,7 +2580,8 @@ Rules:
                 if st.session_state.podcast_audio:
                     st.audio(st.session_state.podcast_audio, format="audio/wav")
                     st.download_button(
-                        "⬇️ Download Audio (.wav)",
+                        "Download Audio (.wav)",
+                        icon=":material/download:",
                         data=st.session_state.podcast_audio,
                         file_name="jadu_audio_briefing.wav",
                         mime="audio/wav",
@@ -2048,12 +2592,12 @@ Rules:
 
 
 # =========================================================
-# WORKSPACE 7: SOCRATIC & RESEARCH LAB (UNIFIED COMPOSER)
+# WORKSPACE 7: SOCRATIC & RESEARCH LAB
 # =========================================================
 elif st.session_state.workspace == "Lab":
     st.markdown("### Socratic & Research Lab")
 
-    tc1, tc2 = st.columns([2.2, 0.55], vertical_alignment="center")
+    tc1, tc2 = st.columns([2.25, 0.6], vertical_alignment="center")
     with tc1:
         tutor_mode = st.radio(
             "Interaction Mode",
@@ -2062,7 +2606,7 @@ elif st.session_state.workspace == "Lab":
             label_visibility="collapsed",
         )
     with tc2:
-        if st.button("Clear Chat", use_container_width=True):
+        if st.button("Clear Chat", icon=":material/delete:", use_container_width=True):
             st.session_state.tutor_messages = []
             st.rerun()
 
@@ -2070,7 +2614,6 @@ elif st.session_state.workspace == "Lab":
         with st.chat_message(m["role"]):
             st.markdown(m["content"])
 
-    # Subtle quick-prompt chips
     quick_prompts = [
         ("First Principles", "Walk me through the core principle of this topic from first principles, highlighting every hidden assumption."),
         ("Counterexample", "Give me a sharp edge case or counterexample where standard intuition for this topic breaks down."),
@@ -2094,18 +2637,18 @@ elif st.session_state.workspace == "Lab":
 
         prev_l_img = st.session_state.get("lab_img")
         prev_l_voice = st.session_state.get("lab_voice")
-        l_img_lbl = "📷 Image ✓" if prev_l_img is not None else "📷 Attach Image"
-        l_voice_lbl = "🎙️ Voice ✓" if prev_l_voice is not None else "🎙️ Ask by Voice"
+        l_img_lbl = "Image Attached" if prev_l_img is not None else "Attach Image"
+        l_voice_lbl = "Voice Ready" if prev_l_voice is not None else "Ask by Voice"
 
-        lc1, lc2, lc3 = st.columns([1.1, 1.1, 1.8], vertical_alignment="center")
+        lc1, lc2, lc3 = st.columns([1.15, 1.15, 1.7], vertical_alignment="center")
         with lc1:
-            with st.popover(l_img_lbl, use_container_width=True):
+            with st.popover(l_img_lbl, icon=":material/image:", use_container_width=True):
                 doubt_img = st.file_uploader("Upload diagram / problem", type=["png", "jpg", "jpeg", "webp"], key="lab_img", label_visibility="collapsed")
         with lc2:
-            with st.popover(l_voice_lbl, use_container_width=True):
+            with st.popover(l_voice_lbl, icon=":material/mic:", use_container_width=True):
                 doubt_voice = st.audio_input("Ask by voice", key="lab_voice", label_visibility="collapsed") if hasattr(st, "audio_input") else None
         with lc3:
-            send_doubt = st.button("Send to Lab →", type="primary", use_container_width=True)
+            send_doubt = st.button("Send to Lab", icon=":material/send:", type="primary", use_container_width=True)
 
     active_query = triggered_chip_text if triggered_chip_text else (doubt_text.strip() if send_doubt else "")
     has_media = send_doubt and (doubt_img is not None or doubt_voice is not None)
@@ -2116,7 +2659,7 @@ elif st.session_state.workspace == "Lab":
         elif not active_query and not has_media:
             st.warning("Type a question, click a quick chip, attach an image, or record a voice message.")
         else:
-            user_label = active_query if active_query else "📎 [Sent Multimodal Image / Voice Inquiry]"
+            user_label = active_query if active_query else "[Sent Multimodal Image / Voice Inquiry]"
             st.session_state.tutor_messages.append({"role": "user", "content": user_label})
             with st.chat_message("user"):
                 st.markdown(user_label)
