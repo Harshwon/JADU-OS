@@ -99,11 +99,11 @@ class RecoveryDrill(BaseModel):
 # 2. 5-THEME ORBITAL GLASS ENGINE & BACKDROPS
 # =========================================================
 BACKDROP_PHOTOS = {
-    "Midnight Aurora": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=2000&q=80",
-    "Obsidian Emerald": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2000&q=80",
-    "Solarized Espresso": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=2000&q=80",
-    "Ivory Monograph": "https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=2000&q=80",
-    "Nordic Frost": "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=2000&q=80",
+    "Midnight Aurora": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1920&q=80",
+    "Obsidian Emerald": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80",
+    "Solarized Espresso": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80",
+    "Ivory Monograph": "https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1920&q=80",
+    "Nordic Frost": "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1920&q=80",
 }
 
 THEMES = {
@@ -115,11 +115,11 @@ THEMES = {
             "radial-gradient(ellipse 65% 48% at 50% 8%, rgba(56, 189, 248, 0.16), transparent 62%), "
             "radial-gradient(ellipse 52% 45% at 88% 18%, rgba(99, 102, 241, 0.22), transparent 60%), "
             "radial-gradient(ellipse 48% 42% at 12% 85%, rgba(129, 140, 248, 0.16), transparent 62%), "
-            "linear-gradient(180deg, rgba(6, 10, 22, 0.86) 0%, rgba(10, 16, 34, 0.92) 100%)"
+            "linear-gradient(180deg, rgba(6, 10, 22, 0.84) 0%, rgba(10, 16, 34, 0.90) 100%)"
         ),
-        "surface": "rgba(18, 26, 48, 0.62)",
+        "surface": "rgba(18, 26, 48, 0.68)",
         "surface_solid": "#10172C",
-        "surface_alt": "rgba(25, 36, 66, 0.68)",
+        "surface_alt": "rgba(25, 36, 66, 0.72)",
         "surface_alt_solid": "#192442",
         "pill_bg": "rgba(255, 255, 255, 0.055)",
         "border": "rgba(148, 163, 184, 0.22)",
@@ -139,7 +139,7 @@ THEMES = {
         "dot_bg": "#10172C",
         "dot_font": "#F1F5F9",
         "dot_edge": "#64748B",
-        "blur": "22px",
+        "blur": "12px",
     },
     "Obsidian Emerald": {
         "mode": "dark",
@@ -148,11 +148,11 @@ THEMES = {
         "bg_overlay": (
             "radial-gradient(ellipse 65% 45% at 50% 6%, rgba(16, 185, 129, 0.17), transparent 62%), "
             "radial-gradient(ellipse 45% 40% at 88% 82%, rgba(52, 211, 153, 0.12), transparent 60%), "
-            "linear-gradient(180deg, rgba(8, 11, 14, 0.88) 0%, rgba(11, 15, 20, 0.94) 100%)"
+            "linear-gradient(180deg, rgba(8, 11, 14, 0.86) 0%, rgba(11, 15, 20, 0.92) 100%)"
         ),
-        "surface": "rgba(18, 22, 28, 0.72)",
+        "surface": "rgba(18, 22, 28, 0.76)",
         "surface_solid": "#12161C",
-        "surface_alt": "rgba(26, 32, 40, 0.78)",
+        "surface_alt": "rgba(26, 32, 40, 0.80)",
         "surface_alt_solid": "#1A2028",
         "pill_bg": "rgba(255, 255, 255, 0.05)",
         "border": "rgba(255, 255, 255, 0.12)",
@@ -172,7 +172,7 @@ THEMES = {
         "dot_bg": "#12161C",
         "dot_font": "#F3F5F8",
         "dot_edge": "#64748B",
-        "blur": "20px",
+        "blur": "12px",
     },
     "Solarized Espresso": {
         "mode": "dark",
@@ -181,11 +181,11 @@ THEMES = {
         "bg_overlay": (
             "radial-gradient(ellipse 65% 45% at 50% 6%, rgba(234, 179, 8, 0.13), transparent 62%), "
             "radial-gradient(ellipse 45% 40% at 85% 20%, rgba(251, 146, 60, 0.12), transparent 60%), "
-            "linear-gradient(180deg, rgba(19, 16, 14, 0.88) 0%, rgba(24, 20, 17, 0.94) 100%)"
+            "linear-gradient(180deg, rgba(19, 16, 14, 0.86) 0%, rgba(24, 20, 17, 0.92) 100%)"
         ),
-        "surface": "rgba(30, 25, 21, 0.76)",
+        "surface": "rgba(30, 25, 21, 0.78)",
         "surface_solid": "#1E1915",
-        "surface_alt": "rgba(42, 35, 29, 0.80)",
+        "surface_alt": "rgba(42, 35, 29, 0.82)",
         "surface_alt_solid": "#2A231D",
         "pill_bg": "rgba(245, 239, 230, 0.055)",
         "border": "rgba(245, 239, 230, 0.13)",
@@ -205,7 +205,7 @@ THEMES = {
         "dot_bg": "#1E1915",
         "dot_font": "#F5EFE6",
         "dot_edge": "#8A7C6E",
-        "blur": "18px",
+        "blur": "12px",
     },
     "Ivory Monograph": {
         "mode": "light",
@@ -213,11 +213,11 @@ THEMES = {
         "bg_base": "#F6F3EC",
         "bg_overlay": (
             "radial-gradient(ellipse 70% 45% at 50% 0%, rgba(15, 118, 110, 0.09), transparent 62%), "
-            "linear-gradient(180deg, rgba(246, 243, 236, 0.92) 0%, rgba(241, 237, 228, 0.96) 100%)"
+            "linear-gradient(180deg, rgba(246, 243, 236, 0.90) 0%, rgba(241, 237, 228, 0.94) 100%)"
         ),
-        "surface": "rgba(255, 255, 255, 0.86)",
+        "surface": "rgba(255, 255, 255, 0.88)",
         "surface_solid": "#FFFFFF",
-        "surface_alt": "rgba(239, 235, 226, 0.85)",
+        "surface_alt": "rgba(239, 235, 226, 0.88)",
         "surface_alt_solid": "#EFEBE2",
         "pill_bg": "rgba(15, 118, 110, 0.05)",
         "border": "rgba(23, 25, 30, 0.13)",
@@ -237,7 +237,7 @@ THEMES = {
         "dot_bg": "#FFFFFF",
         "dot_font": "#17191E",
         "dot_edge": "#64748B",
-        "blur": "16px",
+        "blur": "10px",
     },
     "Nordic Frost": {
         "mode": "light",
@@ -245,11 +245,11 @@ THEMES = {
         "bg_base": "#EFF4FB",
         "bg_overlay": (
             "radial-gradient(ellipse 70% 45% at 50% 0%, rgba(37, 99, 235, 0.10), transparent 62%), "
-            "linear-gradient(180deg, rgba(239, 244, 251, 0.92) 0%, rgba(232, 240, 250, 0.96) 100%)"
+            "linear-gradient(180deg, rgba(239, 244, 251, 0.90) 0%, rgba(232, 240, 250, 0.94) 100%)"
         ),
-        "surface": "rgba(255, 255, 255, 0.84)",
+        "surface": "rgba(255, 255, 255, 0.86)",
         "surface_solid": "#FFFFFF",
-        "surface_alt": "rgba(235, 241, 249, 0.85)",
+        "surface_alt": "rgba(235, 241, 249, 0.88)",
         "surface_alt_solid": "#EBF1F9",
         "pill_bg": "rgba(37, 99, 235, 0.05)",
         "border": "rgba(15, 23, 42, 0.12)",
@@ -269,12 +269,12 @@ THEMES = {
         "dot_bg": "#FFFFFF",
         "dot_font": "#0F172A",
         "dot_edge": "#64748B",
-        "blur": "18px",
+        "blur": "10px",
     },
 }
 
 DOMAIN_PRESETS = {
-    "Transformer Attention": {
+    "Transformers (AI)": {
         "icon": ":material/psychology:",
         "level": "Master's / Graduate",
         "discipline": "Computer Science & AI",
@@ -575,7 +575,7 @@ def synthesize_gemini_tts(api_key: str, transcript: str, voice_name: str, style_
 
 def export_vault_json(level: str, discipline: str, course: str, goal: str) -> str:
     payload = {
-        "jadu_version": "4.0",
+        "jadu_version": "4.1",
         "profile": {
             "academic_level": level,
             "discipline": discipline,
@@ -592,10 +592,10 @@ def export_vault_json(level: str, discipline: str, course: str, goal: str) -> st
 
 
 # =========================================================
-# 4. INTERACTIVE CONSTELLATION CANVAS & CURSOR ENGINE
+# 4. ZERO-LAG GPU CURSOR & VISIBLE CONSTELLATION ENGINE
 # =========================================================
 def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cursor: bool):
-    """Mounts a non-blocking 60fps interactive constellation canvas & glowing cursor aura into the parent app."""
+    """Mounts a zero-lag GPU-accelerated cursor ring & visible constellation canvas above the wallpaper."""
     cfg_json = json.dumps({
         "rgb1": t["accent_rgb"],
         "rgb2": t["accent2_rgb"],
@@ -613,8 +613,20 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
         const CFG = __CFG__;
         win.__JADU_FX_CFG__ = CFG;
 
-        // 1. Ensure interactive constellation canvas exists once
+        // Cancel any previous loop on Streamlit reruns so animations never stack
+        if (win.__JADU_FX_RAF__) {
+          win.cancelAnimationFrame(win.__JADU_FX_RAF__);
+          win.__JADU_FX_RAF__ = null;
+        }
+
+        const appRoot = doc.querySelector('.stApp') || doc.body;
+
+        // 1. Mount constellation canvas INSIDE .stApp (above wallpaper, below UI)
         let canvas = doc.getElementById('jadu-constellation-canvas');
+        if (canvas && canvas.parentNode !== appRoot) {
+          canvas.remove();
+          canvas = null;
+        }
         if (!canvas) {
           canvas = doc.createElement('canvas');
           canvas.id = 'jadu-constellation-canvas';
@@ -625,189 +637,206 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
             height: '100vh',
             pointerEvents: 'none',
             zIndex: '0',
-            transition: 'opacity 0.4s ease'
+            willChange: 'transform',
+            transition: 'opacity 0.3s ease'
           });
-          doc.body.prepend(canvas);
+          appRoot.prepend(canvas);
         }
         canvas.style.opacity = CFG.constellation ? '1' : '0';
 
-        // 2. Ensure smooth circular cursor aura exists once
+        // 2. Zero-lag GPU-only circular cursor aura (transform + scale ONLY, no width/height reflow)
         let aura = doc.getElementById('jadu-cursor-aura');
         if (!aura) {
           aura = doc.createElement('div');
           aura.id = 'jadu-cursor-aura';
           Object.assign(aura.style, {
             position: 'fixed',
-            top: '0',
-            left: '0',
+            top: '-22px',
+            left: '-22px',
             width: '44px',
             height: '44px',
             borderRadius: '50%',
             pointerEvents: 'none',
             zIndex: '99999',
-            transform: 'translate3d(-120px,-120px,0)',
-            transition: 'width 0.18s ease, height 0.18s ease, border-color 0.2s ease, opacity 0.25s ease',
-            mixBlendMode: 'screen'
+            opacity: '0',
+            willChange: 'transform',
+            transform: 'translate3d(-120px, -120px, 0) scale(1)'
           });
           doc.body.appendChild(aura);
         }
         const isTouch = 'ontouchstart' in win && win.matchMedia('(pointer: coarse)').matches;
         aura.style.display = (CFG.cursor && !isTouch) ? 'block' : 'none';
-        aura.style.mixBlendMode = CFG.isDark ? 'screen' : 'multiply';
-        aura.style.border = `1.5px solid rgba(${CFG.rgb1}, ${CFG.isDark ? 0.65 : 0.45})`;
-        aura.style.background = `radial-gradient(circle, rgba(${CFG.rgb1}, ${CFG.isDark ? 0.26 : 0.14}) 0%, rgba(${CFG.rgb2}, 0.06) 58%, transparent 74%)`;
-        aura.style.boxShadow = `0 0 26px rgba(${CFG.rgb1}, ${CFG.isDark ? 0.35 : 0.18})`;
+        aura.style.mixBlendMode = 'normal';
+        aura.style.border = `1.5px solid rgba(${CFG.rgb1}, ${CFG.isDark ? 0.72 : 0.48})`;
+        aura.style.background = `radial-gradient(circle, rgba(${CFG.rgb1}, ${CFG.isDark ? 0.24 : 0.14}) 0%, rgba(${CFG.rgb2}, 0.06) 56%, transparent 74%)`;
+        aura.style.boxShadow = `0 0 18px rgba(${CFG.rgb1}, ${CFG.isDark ? 0.32 : 0.16})`;
 
-        // 3. Start single animation loop on window.parent
-        if (!win.__JADU_FX_RUNNING__) {
-          win.__JADU_FX_RUNNING__ = true;
-          const ctx = canvas.getContext('2d');
-          let w = 0, h = 0;
-          const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false, down: false, hover: false };
-          const nodes = [];
-          const NODE_COUNT = 54;
+        // Attach instant pointer tracking once
+        if (!win.__JADU_FX_V41__) {
+          win.__JADU_FX_V41__ = true;
+          win.__JADU_MOUSE__ = { x: -9999, y: -9999, active: false, down: false, hover: false };
 
-          function resize() {
-            const dpr = Math.min(win.devicePixelRatio || 1, 2);
-            w = win.innerWidth;
-            h = win.innerHeight;
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          }
-
-          function seedNodes() {
-            nodes.length = 0;
-            for (let i = 0; i < NODE_COUNT; i++) {
-              // Favor outer flanks and corners like the orbital mockup while keeping subtle center stars
-              const cluster = Math.random();
-              let x = Math.random() * w;
-              let y = Math.random() * h;
-              if (cluster < 0.36) {
-                x = w * (0.68 + Math.random() * 0.34);
-                y = h * (0.02 + Math.random() * 0.48);
-              } else if (cluster < 0.72) {
-                x = w * (Math.random() * 0.32);
-                y = h * (0.50 + Math.random() * 0.50);
-              }
-              nodes.push({
-                x, y,
-                vx: (Math.random() - 0.5) * 0.28,
-                vy: (Math.random() - 0.5) * 0.28,
-                r: 1.4 + Math.random() * 2.2,
-                alt: Math.random() > 0.5
-              });
+          function paintAura() {
+            const c = win.__JADU_FX_CFG__ || CFG;
+            const m = win.__JADU_MOUSE__;
+            const el = doc.getElementById('jadu-cursor-aura');
+            if (!el || !c.cursor) return;
+            if (!m.active) {
+              el.style.opacity = '0';
+              return;
             }
+            const sc = m.down ? 0.78 : (m.hover ? 1.28 : 1.0);
+            el.style.opacity = '1';
+            el.style.transform = `translate3d(${m.x}px, ${m.y}px, 0) scale(${sc})`;
           }
 
-          resize();
-          seedNodes();
-          win.addEventListener('resize', () => { resize(); seedNodes(); });
-
-          doc.addEventListener('mousemove', (e) => {
-            mouse.tx = e.clientX;
-            mouse.ty = e.clientY;
-            mouse.active = true;
-            const target = e.target;
-            mouse.hover = !!(target && target.closest && target.closest('button, a, input, textarea, [role="button"], [data-baseweb="select"]'));
+          doc.addEventListener('pointermove', (e) => {
+            const m = win.__JADU_MOUSE__;
+            m.x = e.clientX;
+            m.y = e.clientY;
+            m.active = true;
+            const tgt = e.target;
+            m.hover = !!(tgt && tgt.closest && tgt.closest('button, a, input, textarea, [role="button"], [data-baseweb="select"]'));
+            paintAura();
           }, { passive: true });
 
-          doc.addEventListener('mouseleave', () => { mouse.active = false; });
-          doc.addEventListener('mousedown', () => { mouse.down = true; });
-          doc.addEventListener('mouseup', () => { mouse.down = false; });
+          doc.addEventListener('pointerleave', () => {
+            win.__JADU_MOUSE__.active = false;
+            paintAura();
+          }, { passive: true });
 
-          function tick() {
-            const c = win.__JADU_FX_CFG__ || CFG;
-            if (mouse.active) {
-              mouse.x += (mouse.tx - mouse.x) * 0.22;
-              mouse.y += (mouse.ty - mouse.y) * 0.22;
-              const auraEl = doc.getElementById('jadu-cursor-aura');
-              if (auraEl && c.cursor) {
-                const sz = mouse.down ? 34 : (mouse.hover ? 56 : 42);
-                auraEl.style.width = sz + 'px';
-                auraEl.style.height = sz + 'px';
-                auraEl.style.opacity = '1';
-                auraEl.style.transform = `translate3d(${mouse.x - sz / 2}px, ${mouse.y - sz / 2}px, 0)`;
-              }
-            } else {
-              const auraEl = doc.getElementById('jadu-cursor-aura');
-              if (auraEl) auraEl.style.opacity = '0';
-            }
+          doc.addEventListener('pointerdown', () => {
+            win.__JADU_MOUSE__.down = true;
+            paintAura();
+          }, { passive: true });
 
-            if (c.constellation) {
-              ctx.clearRect(0, 0, w, h);
-              const linkDist = 155;
-              const cursorDist = 185;
-              const baseAlpha = c.isDark ? 0.32 : 0.20;
-
-              for (let i = 0; i < nodes.length; i++) {
-                const n = nodes[i];
-                n.x += n.vx;
-                n.y += n.vy;
-                if (n.x < -20) n.x = w + 20;
-                if (n.x > w + 20) n.x = -20;
-                if (n.y < -20) n.y = h + 20;
-                if (n.y > h + 20) n.y = -20;
-
-                // Subtle magnetic drift near cursor
-                if (mouse.active) {
-                  const dx = mouse.x - n.x;
-                  const dy = mouse.y - n.y;
-                  const dist = Math.hypot(dx, dy);
-                  if (dist > 28 && dist < cursorDist) {
-                    const pull = (1 - dist / cursorDist) * 0.014;
-                    n.x += dx * pull;
-                    n.y += dy * pull;
-                  }
-                }
-              }
-
-              // Draw constellation edges
-              for (let i = 0; i < nodes.length; i++) {
-                for (let j = i + 1; j < nodes.length; j++) {
-                  const dx = nodes[i].x - nodes[j].x;
-                  const dy = nodes[i].y - nodes[j].y;
-                  const d = Math.hypot(dx, dy);
-                  if (d < linkDist) {
-                    const alpha = (1 - d / linkDist) * baseAlpha;
-                    ctx.strokeStyle = `rgba(${c.rgb1}, ${alpha.toFixed(3)})`;
-                    ctx.lineWidth = 0.9;
-                    ctx.beginPath();
-                    ctx.moveTo(nodes[i].x, nodes[i].y);
-                    ctx.lineTo(nodes[j].x, nodes[j].y);
-                    ctx.stroke();
-                  }
-                }
-              }
-
-              // Draw interactive cursor filaments & node halos
-              for (let i = 0; i < nodes.length; i++) {
-                const n = nodes[i];
-                let boost = 0;
-                if (mouse.active) {
-                  const d = Math.hypot(mouse.x - n.x, mouse.y - n.y);
-                  if (d < cursorDist) {
-                    boost = 1 - d / cursorDist;
-                    ctx.strokeStyle = `rgba(${c.rgb1}, ${(boost * (c.isDark ? 0.55 : 0.35)).toFixed(3)})`;
-                    ctx.lineWidth = 1.15;
-                    ctx.beginPath();
-                    ctx.moveTo(n.x, n.y);
-                    ctx.lineTo(mouse.x, mouse.y);
-                    ctx.stroke();
-                  }
-                }
-                const rgb = n.alt ? c.rgb2 : c.rgb1;
-                const glowR = n.r + boost * 3.2;
-                ctx.fillStyle = `rgba(${rgb}, ${(0.42 + boost * 0.55).toFixed(3)})`;
-                ctx.beginPath();
-                ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-            win.requestAnimationFrame(tick);
-          }
-          win.requestAnimationFrame(tick);
+          doc.addEventListener('pointerup', () => {
+            win.__JADU_MOUSE__.down = false;
+            paintAura();
+          }, { passive: true });
         }
+
+        // 3. Lightweight 60fps constellation loop (DPR=1, squared-distance checks)
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0;
+        const nodes = [];
+        const NODE_COUNT = 38;
+        const LINK_DIST = 165;
+        const LINK_SQ = LINK_DIST * LINK_DIST;
+        const CUR_DIST = 195;
+        const CUR_SQ = CUR_DIST * CUR_DIST;
+
+        function resize() {
+          w = win.innerWidth;
+          h = win.innerHeight;
+          canvas.width = w;
+          canvas.height = h;
+        }
+
+        function seed() {
+          nodes.length = 0;
+          for (let i = 0; i < NODE_COUNT; i++) {
+            const pick = Math.random();
+            let x = Math.random() * w;
+            let y = Math.random() * h;
+            if (pick < 0.38) {
+              x = w * (0.68 + Math.random() * 0.32);
+              y = h * (0.04 + Math.random() * 0.50);
+            } else if (pick < 0.76) {
+              x = w * (Math.random() * 0.32);
+              y = h * (0.46 + Math.random() * 0.52);
+            }
+            nodes.push({
+              x, y,
+              vx: (Math.random() - 0.5) * 0.32,
+              vy: (Math.random() - 0.5) * 0.32,
+              r: 1.5 + Math.random() * 2.1,
+              alt: Math.random() > 0.5
+            });
+          }
+        }
+
+        resize();
+        seed();
+        win.onresize = () => { resize(); seed(); };
+
+        function frame() {
+          const c = win.__JADU_FX_CFG__ || CFG;
+          const m = win.__JADU_MOUSE__ || { x: -9999, y: -9999, active: false };
+
+          if (c.constellation) {
+            ctx.clearRect(0, 0, w, h);
+            const baseA = c.isDark ? 0.34 : 0.22;
+
+            for (let i = 0; i < nodes.length; i++) {
+              const n = nodes[i];
+              n.x += n.vx;
+              n.y += n.vy;
+              if (n.x < -15) n.x = w + 15;
+              else if (n.x > w + 15) n.x = -15;
+              if (n.y < -15) n.y = h + 15;
+              else if (n.y > h + 15) n.y = -15;
+
+              if (m.active) {
+                const dx = m.x - n.x;
+                const dy = m.y - n.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 > 600 && d2 < CUR_SQ) {
+                  const pull = (1 - Math.sqrt(d2) / CUR_DIST) * 0.018;
+                  n.x += dx * pull;
+                  n.y += dy * pull;
+                }
+              }
+            }
+
+            // Inter-node links
+            ctx.lineWidth = 0.95;
+            for (let i = 0; i < nodes.length; i++) {
+              const a = nodes[i];
+              for (let j = i + 1; j < nodes.length; j++) {
+                const b = nodes[j];
+                const dx = a.x - b.x;
+                const dy = a.y - b.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < LINK_SQ) {
+                  const alpha = (1 - Math.sqrt(d2) / LINK_DIST) * baseA;
+                  ctx.strokeStyle = `rgba(${c.rgb1}, ${alpha.toFixed(3)})`;
+                  ctx.beginPath();
+                  ctx.moveTo(a.x, a.y);
+                  ctx.lineTo(b.x, b.y);
+                  ctx.stroke();
+                }
+              }
+            }
+
+            // Cursor filaments & glowing nodes
+            for (let i = 0; i < nodes.length; i++) {
+              const n = nodes[i];
+              let boost = 0;
+              if (m.active) {
+                const dx = m.x - n.x;
+                const dy = m.y - n.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < CUR_SQ) {
+                  boost = 1 - Math.sqrt(d2) / CUR_DIST;
+                  ctx.strokeStyle = `rgba(${c.rgb1}, ${(boost * (c.isDark ? 0.58 : 0.36)).toFixed(3)})`;
+                  ctx.lineWidth = 1.2;
+                  ctx.beginPath();
+                  ctx.moveTo(n.x, n.y);
+                  ctx.lineTo(m.x, m.y);
+                  ctx.stroke();
+                }
+              }
+              const rgb = n.alt ? c.rgb2 : c.rgb1;
+              ctx.fillStyle = `rgba(${rgb}, ${(0.48 + boost * 0.50).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.r + boost * 2.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          win.__JADU_FX_RAF__ = win.requestAnimationFrame(frame);
+        }
+        win.__JADU_FX_RAF__ = win.requestAnimationFrame(frame);
       } catch (e) {}
     })();
     </script>
@@ -1300,7 +1329,7 @@ with st.sidebar:
             except Exception as exc:
                 st.error(f"Invalid session file: {exc}")
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
     if st.button("Reset Workspace", icon=":material/refresh:", use_container_width=True):
         keep_theme = st.session_state.theme_name
         keep_bg = st.session_state.backdrop_mode
@@ -1315,17 +1344,17 @@ bg_photo = st.session_state.custom_bg_url.strip() or BACKDROP_PHOTOS[st.session_
 use_photo = st.session_state.backdrop_mode in ("Neural Constellation + Photo", "Atmospheric Photo Only")
 use_constellation = st.session_state.backdrop_mode in ("Neural Constellation + Photo", "Neural Constellation Only")
 
-bg_layer_css = (
+bg_before_css = (
     f"background-color: {t['bg_base']}; "
     f"background-image: {t['bg_overlay']}, url('{bg_photo}'); "
-    f"background-size: cover; background-position: center; background-attachment: fixed;"
+    f"background-size: cover; background-position: center;"
     if use_photo
-    else f"background-color: {t['bg_base']}; background-image: {t['bg_overlay']}; background-attachment: fixed;"
+    else f"background-color: {t['bg_base']}; background-image: {t['bg_overlay']};"
 )
 
 
 # =========================================================
-# 8. ORBITAL GLASS & CIRCULAR PILL CSS (ZERO RED BLEED)
+# 8. ORBITAL GLASS & CIRCULAR PILL CSS (FIXED SIDEBAR + GPU BG)
 # =========================================================
 st.markdown(
     f"""
@@ -1345,12 +1374,22 @@ st.markdown(
     }}
     code, pre, .mono {{ font-family: 'JetBrains Mono', monospace !important; }}
 
+    /* GPU-composited fixed background layer (eliminates scroll & cursor repaint lag) */
     .stApp {{
-        {bg_layer_css}
+        background: transparent !important;
         color: {t['text']};
     }}
+    .stApp::before {{
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        {bg_before_css}
+        transform: translateZ(0);
+        pointer-events: none;
+    }}
 
-    /* Ensure app layers cleanly above the interactive constellation canvas */
+    /* Content sits cleanly above the constellation canvas (z-index: 0) */
     [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
         position: relative;
         z-index: 1;
@@ -1372,12 +1411,39 @@ st.markdown(
     ::-webkit-scrollbar-thumb {{ background: {t['border']}; border-radius: 999px; }}
     ::-webkit-scrollbar-thumb:hover {{ background: {t['accent']}; }}
 
-    /* Sidebar Drawer */
+    /* === FIXED SIDEBAR SPACING & SMOOTH NATIVE SCROLLING === */
     [data-testid="stSidebar"] {{
-        min-width: 325px !important;
         background: {t['surface_solid']} !important;
-        border-right: 1px solid {t['border']};
         z-index: 5;
+    }}
+    [data-testid="stSidebar"][aria-expanded="true"] {{
+        width: 320px !important;
+        min-width: 300px !important;
+        max-width: 345px !important;
+        border-right: 1px solid {t['border']} !important;
+    }}
+    [data-testid="stSidebar"][aria-expanded="false"] {{
+        min-width: 0 !important;
+        max-width: 0 !important;
+        width: 0 !important;
+        border-right: none !important;
+        overflow: hidden !important;
+    }}
+    [data-testid="stSidebarContent"] {{
+        height: 100vh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding-bottom: 2.5rem !important;
+    }}
+    [data-testid="stSidebarUserContent"] {{
+        padding: 1rem 1rem 2.5rem 1rem !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stExpander"] {{
+        background: {t['surface_alt_solid']} !important;
+        border: 1px solid {t['border']} !important;
+        border-radius: 16px !important;
+        margin-bottom: 0.55rem !important;
+        overflow: visible !important;
     }}
     [data-testid="stSidebar"] p,
     [data-testid="stSidebar"] label,
@@ -1396,7 +1462,7 @@ st.markdown(
         color: {t['muted']} !important;
     }}
 
-    /* Brand & Circular Progress Header */
+    /* Brand Header */
     .brand-mark {{
         font-size: 1.32rem;
         font-weight: 800;
@@ -1419,29 +1485,10 @@ st.markdown(
         margin-top: 2px;
     }}
 
-    .mastery-ring-wrap {{
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        justify-content: flex-end;
-        width: 100%;
-    }}
-    .mastery-pct {{
-        font-size: 1.05rem;
-        font-weight: 800;
-        line-height: 1.1;
-        color: {t['text']};
-    }}
-    .mastery-sub {{
-        font-size: 0.71rem;
-        color: {t['muted']};
-        line-height: 1.15;
-    }}
-
-    /* Hero Section (Exact Mockup Gradient & Proportions) */
+    /* Hero Section */
     .forge-hero {{
         text-align: center;
-        margin: 1.05rem auto 1.25rem auto;
+        margin: 1rem auto 1.2rem auto;
         max-width: 720px;
     }}
     .forge-title {{
@@ -1461,7 +1508,7 @@ st.markdown(
         margin-top: 0.5rem;
     }}
 
-    /* Frosted Orbital Glass Containers */
+    /* Frosted Orbital Glass Containers (Lightweight 12px blur for 60fps smoothness) */
     [data-testid="stVerticalBlockBorderWrapper"] {{
         background: {t['surface']} !important;
         backdrop-filter: blur({t['blur']});
@@ -1469,16 +1516,17 @@ st.markdown(
         border: 1px solid {t['border']} !important;
         border-radius: 26px !important;
         padding: 1.25rem 1.4rem !important;
-        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }}
     [data-testid="stVerticalBlockBorderWrapper"]:hover {{
         border-color: {t['border_hover']} !important;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34), 0 0 26px rgba({t['accent_rgb']}, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.30), 0 0 22px rgba({t['accent_rgb']}, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }}
 
-    /* === FLOATING CIRCULAR / PILL NAVIGATION DOCK (KILL STREAMLIT RED) === */
-    div[data-testid="stSegmentedControl"] > div {{
+    /* === TRUE FULL-PILL FLOATING NAVIGATION DOCK === */
+    div[data-testid="stSegmentedControl"] > div,
+    div[data-testid="stButtonGroup"] > div {{
         background: {t['surface']} !important;
         backdrop-filter: blur({t['blur']});
         -webkit-backdrop-filter: blur({t['blur']});
@@ -1486,32 +1534,38 @@ st.markdown(
         border-radius: 999px !important;
         padding: 4px !important;
         gap: 5px !important;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
     }}
-    div[data-testid="stSegmentedControl"] button {{
+    div[data-testid="stSegmentedControl"] button,
+    div[data-testid="stButtonGroup"] button,
+    button[kind="segmented_control"],
+    button[kind="segmented_controlActive"] {{
         border-radius: 999px !important;
         border: 1px solid transparent !important;
         background: transparent !important;
         color: {t['muted']} !important;
         font-weight: 600 !important;
-        font-size: 0.85rem !important;
+        font-size: 0.84rem !important;
         padding: 0.36rem 0.92rem !important;
-        transition: all 0.18s ease !important;
+        transition: all 0.16s ease !important;
     }}
-    div[data-testid="stSegmentedControl"] button:hover {{
+    div[data-testid="stSegmentedControl"] button:hover,
+    div[data-testid="stButtonGroup"] button:hover {{
         color: {t['text']} !important;
         background: {t['pill_bg']} !important;
         border-color: {t['border']} !important;
     }}
     div[data-testid="stSegmentedControl"] button[aria-pressed="true"],
-    div[data-testid="stSegmentedControl"] button[data-testid="stBaseButton-segmented_controlActive"] {{
+    div[data-testid="stButtonGroup"] button[aria-pressed="true"],
+    button[kind="segmented_controlActive"],
+    button[data-testid="stBaseButton-segmented_controlActive"] {{
         background: linear-gradient(135deg, rgba({t['accent_rgb']}, 0.22), rgba({t['accent2_rgb']}, 0.20)) !important;
         color: {t['text']} !important;
         border: 1.5px solid {t['accent']} !important;
-        box-shadow: 0 0 18px rgba({t['accent_rgb']}, 0.38), inset 0 0 10px rgba({t['accent_rgb']}, 0.16) !important;
+        box-shadow: 0 0 16px rgba({t['accent_rgb']}, 0.36), inset 0 0 8px rgba({t['accent_rgb']}, 0.16) !important;
     }}
 
-    /* === PILL-SHAPED RADIO CONTROLS (ZERO RED DOT) === */
+    /* === PILL RADIO CONTROLS (ZERO RED DOT) === */
     div[data-testid="stRadio"] > div[role="radiogroup"] {{
         gap: 8px !important;
         flex-wrap: wrap;
@@ -1522,7 +1576,7 @@ st.markdown(
         border-radius: 999px !important;
         padding: 0.34rem 0.9rem !important;
         margin: 0 !important;
-        transition: all 0.18s ease !important;
+        transition: all 0.16s ease !important;
     }}
     div[data-testid="stRadio"] label[data-baseweb="radio"]:hover {{
         border-color: {t['border_hover']} !important;
@@ -1530,7 +1584,7 @@ st.markdown(
     div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {{
         background: rgba({t['accent_rgb']}, 0.14) !important;
         border-color: {t['accent']} !important;
-        box-shadow: 0 0 14px rgba({t['accent_rgb']}, 0.22) !important;
+        box-shadow: 0 0 12px rgba({t['accent_rgb']}, 0.20) !important;
     }}
     div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {{
         border-color: {t['accent']} !important;
@@ -1540,7 +1594,7 @@ st.markdown(
         border-color: {t['accent']} !important;
     }}
 
-    /* === PILL-WRAPPED TOGGLE (ZERO RED) === */
+    /* === PILL-WRAPPED TOGGLE === */
     div[data-testid="stCheckbox"] {{
         display: flex;
         justify-content: flex-end;
@@ -1551,7 +1605,7 @@ st.markdown(
         border-radius: 999px !important;
         padding: 0.32rem 0.85rem !important;
         gap: 0.5rem !important;
-        transition: border-color 0.18s ease;
+        transition: border-color 0.16s ease;
     }}
     div[data-testid="stCheckbox"] label:hover {{
         border-color: {t['border_hover']} !important;
@@ -1569,15 +1623,15 @@ st.markdown(
         font-size: 0.95rem !important;
         line-height: 1.6 !important;
         padding: 0.9rem 1.05rem !important;
-        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }}
     .stTextInput input {{
         background-color: {t['surface_alt']} !important;
         color: {t['text']} !important;
         border: 1px solid {t['border']} !important;
         border-radius: 999px !important;
-        padding: 0.55rem 1.05rem !important;
-        font-size: 0.93rem !important;
+        padding: 0.52rem 1rem !important;
+        font-size: 0.92rem !important;
     }}
     .stTextArea textarea::placeholder, .stTextInput input::placeholder {{
         color: {t['muted']} !important;
@@ -1598,7 +1652,7 @@ st.markdown(
         background-color: {t['surface_solid']} !important;
         border: 1px solid {t['border']} !important;
         border-radius: 20px !important;
-        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35) !important;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34) !important;
     }}
 
     /* === FULL-PILL PRIMARY & SECONDARY BUTTONS === */
@@ -1610,39 +1664,39 @@ st.markdown(
         font-weight: 700 !important;
         font-size: 0.92rem !important;
         min-height: 2.8rem;
-        box-shadow: 0 0 26px rgba({t['accent_rgb']}, 0.38), 0 8px 20px rgba(0, 0, 0, 0.25);
-        transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.16s ease;
+        box-shadow: 0 0 24px rgba({t['accent_rgb']}, 0.36), 0 8px 18px rgba(0, 0, 0, 0.24);
+        transition: transform 0.15s ease, box-shadow 0.16s ease, filter 0.15s ease;
     }}
     .stButton > button[kind="primary"]:hover {{
         transform: translateY(-1.5px);
         filter: brightness(1.06);
-        box-shadow: 0 0 34px rgba({t['accent_rgb']}, 0.56), 0 10px 24px rgba(0, 0, 0, 0.30);
+        box-shadow: 0 0 32px rgba({t['accent_rgb']}, 0.54), 0 10px 22px rgba(0, 0, 0, 0.28);
     }}
 
     .stButton > button[kind="secondary"],
     .stDownloadButton > button,
     [data-testid="stPopover"] > button {{
         background: {t['surface']} !important;
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         color: {t['text']} !important;
         border: 1px solid {t['border']} !important;
         border-radius: 999px !important;
         font-weight: 600 !important;
-        font-size: 0.84rem !important;
-        padding: 0.42rem 0.95rem !important;
-        transition: all 0.16s ease !important;
+        font-size: 0.83rem !important;
+        padding: 0.42rem 0.85rem !important;
+        transition: all 0.15s ease !important;
     }}
     .stButton > button[kind="secondary"]:hover,
     .stDownloadButton > button:hover,
     [data-testid="stPopover"] > button:hover {{
         border-color: {t['accent']} !important;
         color: {t['accent']} !important;
-        box-shadow: 0 0 16px rgba({t['accent_rgb']}, 0.24) !important;
+        box-shadow: 0 0 14px rgba({t['accent_rgb']}, 0.24) !important;
         transform: translateY(-1px);
     }}
 
-    /* === PILL TABS, SLIDERS & PROGRESS === */
+    /* === PILL TABS & PROGRESS === */
     .stTabs [data-baseweb="tab-list"] {{
         gap: 6px;
         background: {t['surface']};
@@ -1677,7 +1731,7 @@ st.markdown(
         border: 1px solid {t['border']};
         border-radius: 22px;
         padding: 0.95rem 1.2rem;
-        transition: border-color 0.18s ease, transform 0.18s ease;
+        transition: border-color 0.16s ease, transform 0.16s ease;
     }}
     .kpi-card:hover {{
         border-color: {t['accent']};
@@ -1736,20 +1790,19 @@ st.markdown(
     .subtle-sep {{
         height: 1px;
         background: linear-gradient(90deg, transparent, {t['border']}, transparent);
-        margin: 0.5rem 0 0.85rem 0;
+        margin: 0.45rem 0 0.85rem 0;
     }}
 
     @media (max-width: 768px) {{
         .block-container {{ padding: 0.8rem 0.75rem 3.2rem 0.75rem !important; }}
         [data-testid="stVerticalBlockBorderWrapper"] {{ padding: 0.95rem !important; border-radius: 20px !important; }}
-        .mastery-ring-wrap {{ justify-content: flex-start; }}
     }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Mount interactive 60fps constellation canvas & glowing circular cursor
+# Mount zero-lag GPU cursor aura & visible constellation canvas
 inject_interactive_atmosphere(t, enable_constellation=use_constellation, enable_cursor=st.session_state.cursor_aura)
 
 
@@ -1930,7 +1983,7 @@ if st.session_state.workspace == "Forge":
             with tb3:
                 forge_clicked = st.button("Forge Study Module", icon=":material/bolt:", type="primary", use_container_width=True)
 
-        # Compact Pill Sample Bar (Fits Above the Fold)
+        # Compact Pill Sample Bar (Zero Truncation)
         st.markdown(
             f"<div style='text-align:center;font-size:0.78rem;color:{t['muted']};margin:0.85rem 0 0.5rem 0;'>Try a higher-ed sample</div>",
             unsafe_allow_html=True,
