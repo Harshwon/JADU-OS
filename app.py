@@ -96,6 +96,21 @@ class RecoveryDrill(BaseModel):
     focus_summary: str
     questions: list[ExamQuestion]
 
+# New dynamic practice schemas for non-repeating retakes & fresh material
+class ExamSetBatch(BaseModel):
+    set_focus: str = Field(description="Short note summarizing the fresh angles tested in this test set.")
+    questions: list[ExamQuestion]
+
+class FlashcardBatch(BaseModel):
+    flashcards: list[FlashcardItem]
+
+class ConceptBatch(BaseModel):
+    concepts: list[DeepConcept]
+
+class DefenseChallenge(BaseModel):
+    prompt_title: str = Field(description="Short 4-8 word title for this oral/written defense challenge.")
+    scenario_prompt: str = Field(description="A concrete, unseen academic scenario, paradox, or derivation prompt to defend.")
+
 
 # =========================================================
 # 2. FREE-TIER MODELS, 5 THEMES & PROFILE MAPS
@@ -274,6 +289,7 @@ def build_gen_config(depth: str | None = None, schema=None, use_search: bool = F
     return types.GenerateContentConfig(**kw) if kw else None
 
 def generate_resilient(client: genai.Client, selected_model: str, contents, depth=None, schema=None, use_search=False, status_logger=None):
+    """Calls Gemini Free-Tier models with retry and automatic multi-model failover."""
     chain = get_fallback_chain(selected_model)
     last_err = None
     for idx, m_id in enumerate(chain):
@@ -297,6 +313,7 @@ def generate_resilient(client: genai.Client, selected_model: str, contents, dept
     raise last_err if last_err else RuntimeError("Free-Tier synthesis failed.")
 
 def stream_resilient(client: genai.Client, selected_model: str, contents, depth: str = "LOW"):
+    """Streams from Free-Tier models, seamlessly failing over before the first token if busy."""
     chain = get_fallback_chain(selected_model)
     last_err = None
     for m_id in chain:
@@ -327,8 +344,8 @@ def compute_mastery_report() -> dict:
     recall_pts = round(20 * (st.session_state.recall_mastered_pct / 100)) if mod else 0
 
     arena_pts = 0
-    if mod and st.session_state.exam_submitted:
-        base_acc = st.session_state.exam_accuracy_pct
+    if mod and (st.session_state.exam_submitted or st.session_state.best_exam_accuracy_pct > 0):
+        base_acc = max(st.session_state.exam_accuracy_pct, st.session_state.best_exam_accuracy_pct)
         if st.session_state.recovery_submitted and base_acc < 100:
             rec_bonus = (100 - base_acc) * 0.5 * (st.session_state.recovery_accuracy_pct / 100)
             eff_acc = min(100.0, base_acc + rec_bonus)
@@ -357,7 +374,7 @@ def compute_mastery_report() -> dict:
 
     if not mod:
         next_ws, next_label = "Forge", "Forge your first study module (+15 pts)"
-    elif not st.session_state.exam_submitted:
+    elif not st.session_state.exam_submitted and st.session_state.best_exam_accuracy_pct == 0:
         next_ws, next_label = "Arena", "Complete the timed assessment (+35 pts)"
     elif ev is None:
         next_ws, next_label = "Feynman", "Defend a concept orally or in writing (+20 pts)"
@@ -370,7 +387,7 @@ def compute_mastery_report() -> dict:
     elif not st.session_state.podcast_script:
         next_ws, next_label = "Audio", "Synthesize an Audio Seminar briefing (+5 pts)"
     else:
-        next_ws, next_label = "Forge", "Mastery complete! Forge a new topic"
+        next_ws, next_label = "Arena", "Generate a Fresh Test to sharpen mastery"
 
     return {
         "total": total,
@@ -534,18 +551,21 @@ def synthesize_gemini_tts(api_key: str, transcript: str, voice_name: str, style_
 
 def export_vault_json(level: str, discipline: str, course: str, goal: str) -> str:
     return json.dumps({
-        "jadu_version": "4.7",
+        "jadu_version": "4.8",
         "profile": {"academic_level": level, "discipline": discipline, "course_focus": course, "assessment_goal": goal},
         "module": st.session_state.module.model_dump() if st.session_state.module else None,
         "mistake_vault": st.session_state.mistake_vault,
         "feynman_eval": st.session_state.feynman_eval.model_dump() if st.session_state.feynman_eval else None,
         "podcast_script": st.session_state.podcast_script,
         "source_text": st.session_state.source_text,
+        "seen_exam_questions": st.session_state.seen_exam_questions[-40:],
         "mastery_state": {
             "atlas_visited": st.session_state.atlas_visited,
             "recall_mastered_pct": st.session_state.recall_mastered_pct,
             "exam_submitted": st.session_state.exam_submitted,
             "exam_accuracy_pct": st.session_state.exam_accuracy_pct,
+            "best_exam_accuracy_pct": st.session_state.best_exam_accuracy_pct,
+            "exam_attempt_num": st.session_state.exam_attempt_num,
             "recovery_submitted": st.session_state.recovery_submitted,
             "recovery_accuracy_pct": st.session_state.recovery_accuracy_pct,
             "tutor_messages": st.session_state.tutor_messages[-12:],
@@ -554,9 +574,10 @@ def export_vault_json(level: str, discipline: str, course: str, goal: str) -> st
 
 
 # =========================================================
-# 4. GPU CURSOR, CONSTELLATION & LIVE CLOCK DAEMON (RE-BINDS SAFELY ON THEME SWITCH)
+# 4. GPU CURSOR, CONSTELLATION & LIVE CLOCK DAEMON
 # =========================================================
 def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cursor: bool):
+    """Mounts cursor aura, constellation canvas & focus clock daemon; cleanly re-binds on theme switch."""
     cfg_json = json.dumps({
         "rgb1": t["accent_rgb"], "rgb2": t["accent2_rgb"], "isDark": t["mode"] == "dark",
         "constellation": enable_constellation, "cursor": enable_cursor,
@@ -736,17 +757,18 @@ draw();setInterval(draw,350);
 </script></body></html>""", height=292)
 
 def render_exam_stopwatch(t: dict, exam_id: str = "default"):
-    safe_id = json.dumps(f"jadu_exam_clock_{exam_id[:28]}")
+    """Persistent Exam Arena clock supporting Stopwatch, 10m, 20m, and 30m countdowns."""
+    safe_id = json.dumps(f"jadu_exam_clock_{exam_id[:32]}")
     components.html(f"""<!DOCTYPE html><html><head><style>
 *{{box-sizing:border-box;font-family:monospace}}body{{margin:0;background:transparent;color:{t['text']}}}
-.bar{{display:flex;align-items:center;justify-content:space-between;gap:8px;background:{t['surface_alt_solid']};border:1px solid {t['border']};border-radius:999px;padding:6px 14px}}
-.tm{{font-size:17px;font-weight:800;color:{t['accent']};min-width:56px;text-align:center}}.tm.warn{{color:{t['danger']}}}
+.bar{{display:flex;align-items:center;justify-content:space-between;gap:6px;background:{t['surface_alt_solid']};border:1px solid {t['border']};border-radius:999px;padding:6px 12px}}
+.tm{{font-size:17px;font-weight:800;color:{t['accent']};min-width:54px;text-align:center}}.tm.warn{{color:{t['danger']}}}
 .g{{display:flex;gap:4px;align-items:center}}
-button{{padding:4px 10px;border-radius:999px;border:1px solid {t['border']};background:transparent;color:{t['text']};font-size:11px;font-weight:700;cursor:pointer}}
+button{{padding:4px 9px;border-radius:999px;border:1px solid {t['border']};background:transparent;color:{t['text']};font-size:11px;font-weight:700;cursor:pointer}}
 button.p{{border:none;background:linear-gradient(135deg,{t['accent']},{t['accent_2']});color:#fff}}
-button.c{{padding:3px 7px;font-size:10px;color:{t['muted']}}}button.c.active{{color:{t['accent']};border-color:{t['accent']};background:{t['accent_soft']}}}
+button.c{{padding:3px 6px;font-size:10px;color:{t['muted']}}}button.c.active{{color:{t['accent']};border-color:{t['accent']};background:{t['accent_soft']}}}
 </style></head><body><div class="bar">
-<div class="g"><button class="c" id="c_sw" onclick="pm('sw',0)">UP</button><button class="c" id="c_10" onclick="pm('10',600)">10m</button><button class="c" id="c_20" onclick="pm('20',1200)">20m</button></div>
+<div class="g"><button class="c" id="c_sw" onclick="pm('sw',0)">UP</button><button class="c" id="c_10" onclick="pm('10',600)">10m</button><button class="c" id="c_20" onclick="pm('20',1200)">20m</button><button class="c" id="c_30" onclick="pm('30',1800)">30m</button></div>
 <span class="tm" id="sw">00:00</span>
 <div class="g"><button class="p" id="sb" onclick="tog()">Start</button><button onclick="rst()">Reset</button></div>
 </div><script>
@@ -760,13 +782,13 @@ function tog(){{const s=ld();if(s.running){{s.val=s.mode==='sw'?Math.floor((Date
 function rst(){{const s=ld();s.running=false;s.val=s.mode==='sw'?0:s.total;sv(s);draw()}}
 function draw(){{const s=ld();let cur=s.val;if(s.running){{cur=s.mode==='sw'?Math.floor((Date.now()-s.t0)/1000):Math.max(0,Math.ceil((s.tEnd-Date.now())/1000));if(s.mode!=='sw'&&cur<=0){{s.running=false;s.val=0;sv(s)}}}}
 const el=document.getElementById('sw');el.textContent=fmt(cur);el.classList.toggle('warn',s.mode!=='sw'&&cur>0&&cur<=60);
-document.getElementById('sb').textContent=s.running?'Pause':'Start';['sw','10','20'].forEach(k=>document.getElementById('c_'+k).classList.toggle('active',s.mode===k))}}
+document.getElementById('sb').textContent=s.running?'Pause':'Start';['sw','10','20','30'].forEach(k=>document.getElementById('c_'+k).classList.toggle('active',s.mode===k))}}
 draw();setInterval(draw,400);
 </script></body></html>""", height=46)
 
 def render_3d_flashcard_deck(cards: list[FlashcardItem], t: dict, deck_id: str = "default"):
     cards_json = json.dumps([c.model_dump() for c in cards]).replace("</", "<\\/")
-    safe_key = json.dumps(f"jadu_deck_{deck_id[:32]}")
+    safe_key = json.dumps(f"jadu_deck_{deck_id[:36]}")
     components.html(f"""<!DOCTYPE html><html><head>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -806,7 +828,7 @@ function render(){{
   document.getElementById('mc').textContent=`Mastered: ${{ms}} / ${{all.length}}`;
   document.getElementById('pb').style.width=(all.length?Math.round(ms/all.length*100):0)+'%';
   document.getElementById('cd').classList.toggle('fl',fl);
-  if(!idx.length){{document.getElementById('cnt').textContent='DONE';document.getElementById('b1').textContent='All cards mastered! Sync 100% below to boost your Mastery Score.';document.getElementById('b2').textContent='Well done.';return}}
+  if(!idx.length){{document.getElementById('cnt').textContent='DONE';document.getElementById('b1').textContent='All cards mastered! Generate more fresh cards or sync 100% below.';document.getElementById('b2').textContent='Well done.';return}}
   if(pos>=idx.length)pos=0;if(pos<0)pos=idx.length-1;const c=all[idx[pos]];
   document.getElementById('cnt').textContent=`${{pos+1}} / ${{idx.length}}`;
   document.getElementById('t1').textContent=document.getElementById('t2').textContent=(c.tag||'CONCEPT').toUpperCase();
@@ -865,11 +887,15 @@ INIT_STATE = {
     "theme_name": "Midnight Aurora", "backdrop_mode": "Neural Constellation + Photo", "cursor_aura": True, "custom_bg_url": "",
     "workspace": "Forge", "workspace_nav": "Forge", "_pending_workspace": None,
     "academic_level": LEVEL_OPTIONS[0], "discipline": DISCIPLINE_OPTIONS[1], "course_focus": "", "assessment_goal": GOAL_OPTIONS[0],
+    "q_count": 6, "arena_diff_mix": "Balanced Mix",
     "model_choice": MODEL_SELECTOR_OPTIONS[0], "last_used_model": "Free Tier Auto",
     "module": None, "source_files": [], "source_text": "", "web_context": "",
-    "exam_answers": {}, "exam_submitted": False, "exam_accuracy_pct": 0,
-    "mistake_vault": [], "recovery_drill": None, "recovery_answers": {}, "recovery_submitted": False, "recovery_accuracy_pct": 0,
-    "recall_mastered_pct": 0, "feynman_eval": None, "feynman_target_concept": None,
+    "exam_answers": {}, "exam_submitted": False, "exam_accuracy_pct": 0, "best_exam_accuracy_pct": 0,
+    "exam_attempt_num": 1, "exam_set_focus": "", "seen_exam_questions": [],
+    "mistake_vault": [], "recovery_drill": None, "recovery_answers": {}, "recovery_submitted": False,
+    "recovery_accuracy_pct": 0, "recovery_attempt_num": 1,
+    "recall_mastered_pct": 0, "deck_version": 1,
+    "feynman_eval": None, "feynman_target_concept": None, "feynman_challenge": None, "seen_feynman_challenges": [],
     "podcast_script": "", "podcast_audio": None, "tutor_messages": [], "_queued_lab_query": None, "atlas_visited": False,
 }
 for k, v in INIT_STATE.items():
@@ -909,7 +935,8 @@ with st.sidebar:
         st.session_state.assessment_goal = goal_key
         assessment_goal = GOAL_MAP[goal_key]
 
-        q_count = st.slider("Assessment Questions", 4, 8, 5)
+        q_count = st.slider("Default Exam Questions", 3, 15, int(st.session_state.q_count))
+        st.session_state.q_count = q_count
 
     with st.expander("Gemini Free-Tier Engine", icon=":material/tune:", expanded=False):
         model_choice = st.selectbox("Model", MODEL_SELECTOR_OPTIONS, index=MODEL_SELECTOR_OPTIONS.index(st.session_state.model_choice))
@@ -934,6 +961,7 @@ with st.sidebar:
                 st.session_state.mistake_vault = data.get("mistake_vault", [])
                 st.session_state.podcast_script = data.get("podcast_script", "")
                 st.session_state.source_text = data.get("source_text", "")
+                st.session_state.seen_exam_questions = data.get("seen_exam_questions", [])
                 prof = data.get("profile", {})
                 if prof.get("academic_level") in LEVEL_OPTIONS:
                     st.session_state.academic_level = prof["academic_level"]
@@ -948,6 +976,8 @@ with st.sidebar:
                     st.session_state.recall_mastered_pct = int(ms.get("recall_mastered_pct", 0))
                     st.session_state.exam_submitted = bool(ms.get("exam_submitted", False))
                     st.session_state.exam_accuracy_pct = int(ms.get("exam_accuracy_pct", 0))
+                    st.session_state.best_exam_accuracy_pct = int(ms.get("best_exam_accuracy_pct", st.session_state.exam_accuracy_pct))
+                    st.session_state.exam_attempt_num = int(ms.get("exam_attempt_num", 1))
                     st.session_state.recovery_submitted = bool(ms.get("recovery_submitted", False))
                     st.session_state.recovery_accuracy_pct = int(ms.get("recovery_accuracy_pct", 0))
                     st.session_state.tutor_messages = ms.get("tutor_messages", [])
@@ -977,7 +1007,7 @@ bg_before_css = (
 
 
 # =========================================================
-# 7. ORBITAL GLASS CSS (FIXED ACTIVE TAB HIGHLIGHT) & ATMOSPHERE
+# 7. ORBITAL GLASS CSS & ATMOSPHERE MOUNT
 # =========================================================
 st.markdown(f"""<style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
@@ -1013,7 +1043,7 @@ header[data-testid="stHeader"]{{background:transparent!important}}footer{{visibi
 [data-testid="stVerticalBlockBorderWrapper"]{{background:{t['surface']}!important;backdrop-filter:blur({t['blur']});-webkit-backdrop-filter:blur({t['blur']});border:1px solid {t['border']}!important;border-radius:26px!important;padding:1.25rem 1.4rem!important;box-shadow:0 22px 52px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);transition:border-color .22s ease,box-shadow .22s ease;animation:fadeSlideUp .35s ease-out}}
 [data-testid="stVerticalBlockBorderWrapper"]:hover{{border-color:{t['border_hover']}!important;box-shadow:0 24px 58px rgba(0,0,0,.34),0 0 26px rgba({t['accent_rgb']},.14),inset 0 1px 0 rgba(255,255,255,.20)}}
 
-/* === FLOATING WORKSPACE PILL DOCK (HIGH-SPECIFICITY ACTIVE HIGHLIGHT) === */
+/* === FLOATING WORKSPACE PILL DOCK === */
 div[data-testid="stSegmentedControl"],div[data-testid="stButtonGroup"]{{display:flex!important;justify-content:center!important;width:100%!important}}
 div[data-testid="stSegmentedControl"]>div,div[data-testid="stButtonGroup"]>div{{background:{t['surface']}!important;backdrop-filter:blur({t['blur']});border:1px solid {t['border']}!important;border-radius:999px!important;padding:4px 5px!important;gap:5px!important;box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)}}
 div[data-testid="stSegmentedControl"] button:not([data-testid*="Active"]):not([aria-pressed="true"]):not([aria-checked="true"]),
@@ -1271,13 +1301,21 @@ WEB CONTEXT: {web_notes[:1800]}""")
                         st.session_state.exam_answers = {}
                         st.session_state.exam_submitted = False
                         st.session_state.exam_accuracy_pct = 0
+                        st.session_state.best_exam_accuracy_pct = 0
+                        st.session_state.exam_attempt_num = 1
+                        st.session_state.exam_set_focus = "Initial forged assessment"
+                        st.session_state.seen_exam_questions = [q.question for q in new_mod.exam_questions]
                         st.session_state.mistake_vault = []
                         st.session_state.recovery_drill = None
                         st.session_state.recovery_answers = {}
                         st.session_state.recovery_submitted = False
                         st.session_state.recovery_accuracy_pct = 0
+                        st.session_state.recovery_attempt_num = 1
                         st.session_state.recall_mastered_pct = 0
+                        st.session_state.deck_version = 1
                         st.session_state.feynman_eval = None
+                        st.session_state.feynman_challenge = None
+                        st.session_state.seen_feynman_challenges = []
                         st.session_state.podcast_script = ""
                         st.session_state.podcast_audio = None
                         st.session_state.tutor_messages = []
@@ -1293,7 +1331,7 @@ WEB CONTEXT: {web_notes[:1800]}""")
 
 
 # =========================================================
-# WORKSPACE 2: ATLAS
+# WORKSPACE 2: ATLAS (WITH EXPANDABLE DEEP EDGE CASES)
 # =========================================================
 elif st.session_state.workspace == "Atlas":
     if not mod:
@@ -1352,7 +1390,30 @@ elif st.session_state.workspace == "Atlas":
                         st.markdown(pr.core_statement)
                         st.markdown(f"<div class='callout-amber'><b>Scope & Limits:</b> {pr.scope_and_limits}</div>", unsafe_allow_html=True)
 
-        st.markdown(f"### Conceptual Architecture ({len(fcs)})")
+        ch_l, ch_r = st.columns([2.6, 1.2], vertical_alignment="center")
+        with ch_l:
+            st.markdown(f"### Conceptual Architecture ({len(fcs)})")
+        with ch_r:
+            if st.button("+2 Deep Edge Cases", icon=":material/add_circle:", use_container_width=True):
+                if not api_key:
+                    st.error("API key missing.")
+                else:
+                    with st.spinner("Generating 2 fresh advanced concepts & edge cases..."):
+                        try:
+                            existing_heads = "; ".join(c.heading for c in mod.concepts)
+                            prompt = (
+                                f"For the {academic_level} {subject_label} topic '{mod.title}' ({assessment_goal}), "
+                                f"generate 2 brand-new advanced DeepConcept entries covering subtle edge cases, worked applications, "
+                                f"or non-obvious extensions. Do NOT repeat any of these existing concepts: {existing_heads}."
+                            )
+                            resp, um = generate_resilient(get_client(api_key), model_choice, prompt, depth="LOW", schema=ConceptBatch)
+                            batch = resp.parsed or ConceptBatch.model_validate_json(resp.text)
+                            mod.concepts.extend(batch.concepts)
+                            st.toast(f"Added {len(batch.concepts)} fresh edge-case concepts via {um}!")
+                            st.rerun()
+                        except Exception as e:
+                            st.error(friendly_error_message(e))
+
         for idx, cp in enumerate(fcs, 1):
             with st.container(border=True):
                 st.markdown(f"#### {idx}. {cp.heading}")
@@ -1364,6 +1425,7 @@ elif st.session_state.workspace == "Atlas":
                 with qa1:
                     if st.button("Defend in Feynman", icon=":material/record_voice_over:", key=f"jf_{idx}", use_container_width=True):
                         st.session_state.feynman_target_concept = cp.heading
+                        st.session_state.feynman_challenge = None
                         st.session_state._pending_workspace = "Feynman"
                         st.rerun()
                 with qa2:
@@ -1374,21 +1436,54 @@ elif st.session_state.workspace == "Atlas":
 
 
 # =========================================================
-# WORKSPACE 3: 3D RECALL
+# WORKSPACE 3: 3D RECALL (WITH FRESH CARD GENERATOR)
 # =========================================================
 elif st.session_state.workspace == "Recall":
     if not mod or not mod.flashcards:
         render_empty_state("3D Active-Recall Deck", "Forge a study module first to generate an interactive 3D flashcard deck.")
     else:
-        rc1, rc2 = st.columns([3.2, 1], vertical_alignment="center")
+        rc1, rc2, rc3, rc4 = st.columns([2.2, 1.0, 1.0, 0.95], vertical_alignment="center")
         with rc1:
-            st.markdown(f"### 3D Active-Recall · {mod.title}")
-            st.caption("Click card or press `Space` to flip, `←`/`→` to navigate, and `1`/`2`/`3` to rate mastery.")
+            st.markdown(f"### 3D Active-Recall · {len(mod.flashcards)} Cards")
+            st.caption("`Space` flip · `←/→` navigate · `1/2/3` rate mastery.")
         safe_csv = "".join(c if c.isalnum() else "_" for c in mod.title.lower())[:24]
-        with rc2:
-            st.download_button("Export Anki (.csv)", icon=":material/download:", data=build_anki_csv(mod.flashcards), file_name=f"jadu_{safe_csv}_anki.csv", mime="text/csv", use_container_width=True)
 
-        render_3d_flashcard_deck(mod.flashcards, t, deck_id=safe_csv)
+        with rc2:
+            add_cards_btn = st.button("+6 New Cards", icon=":material/add_circle:", use_container_width=True)
+        with rc3:
+            fresh_deck_btn = st.button("Fresh Deck", icon=":material/autorenew:", use_container_width=True)
+        with rc4:
+            st.download_button("Anki .csv", icon=":material/download:", data=build_anki_csv(mod.flashcards), file_name=f"jadu_{safe_csv}_anki.csv", mime="text/csv", use_container_width=True)
+
+        if add_cards_btn or fresh_deck_btn:
+            if not api_key:
+                st.error("API key missing.")
+            else:
+                mode_lbl = "Replacing deck with 8 brand-new flashcards..." if fresh_deck_btn else "Generating 6 fresh, unseen flashcards..."
+                with st.spinner(mode_lbl):
+                    try:
+                        n_cards = 8 if fresh_deck_btn else 6
+                        existing_fronts = "\n".join(f"- {c.front[:110]}" for c in mod.flashcards[-25:])
+                        prompt = (
+                            f"Create {n_cards} brand-new, high-yield {academic_level} {subject_label} active-recall flashcards "
+                            f"for '{mod.title}' ({assessment_goal}). Focus on fresh applications, edge cases, derivations, "
+                            f"and tricky distinctions. Do NOT repeat or rephrase any of these existing prompts:\n{existing_fronts}"
+                        )
+                        resp, um = generate_resilient(get_client(api_key), model_choice, prompt, depth="LOW", schema=FlashcardBatch)
+                        batch = resp.parsed or FlashcardBatch.model_validate_json(resp.text)
+                        if fresh_deck_btn:
+                            mod.flashcards = batch.flashcards
+                            st.session_state.deck_version += 1
+                            st.session_state.recall_mastered_pct = 0
+                            st.toast(f"Fresh {len(batch.flashcards)}-card deck ready via {um}!")
+                        else:
+                            mod.flashcards.extend(batch.flashcards)
+                            st.toast(f"Appended {len(batch.flashcards)} new cards via {um}!")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(friendly_error_message(e))
+
+        render_3d_flashcard_deck(mod.flashcards, t, deck_id=f"{safe_csv}_v{st.session_state.deck_version}")
 
         with st.container(border=True):
             m1, m2, m3 = st.columns([2.1, 1.0, 1.0], vertical_alignment="center")
@@ -1413,19 +1508,62 @@ elif st.session_state.workspace == "Recall":
 
 
 # =========================================================
-# WORKSPACE 4: FEYNMAN LAB
+# WORKSPACE 4: FEYNMAN LAB (WITH FRESH SCENARIO CHALLENGES)
 # =========================================================
 elif st.session_state.workspace == "Feynman":
-    st.markdown("### Feynman Defense Lab")
-    st.caption(f"Explain any concept in your own words (text or voice). Evaluated at the **{level_key}** standard.")
+    fh1, fh2 = st.columns([2.6, 1.3], vertical_alignment="center")
+    with fh1:
+        st.markdown("### Feynman Defense Lab")
+        st.caption(f"Explain a concept or defend an unseen applied scenario (text or voice). Standard: **{level_key}**.")
+    with fh2:
+        if st.button("New Defense Challenge", icon=":material/casino:", use_container_width=True):
+            if not api_key:
+                st.error("API key missing.")
+            else:
+                with st.spinner("Crafting an unseen oral-exam defense scenario..."):
+                    try:
+                        topic_ctx = mod.title if mod else subject_label
+                        prev_ch = "\n".join(f"- {x}" for x in st.session_state.seen_feynman_challenges[-10:])
+                        prompt = (
+                            f"Create ONE fresh, concrete {academic_level} oral-exam / Feynman defense challenge for '{topic_ctx}' "
+                            f"({subject_label}, {assessment_goal}). Ask the learner to explain a subtle edge case, paradox, "
+                            f"real-world failure mode, or proof step. Avoid repeating:\n{prev_ch or 'None'}"
+                        )
+                        resp, um = generate_resilient(get_client(api_key), model_choice, prompt, depth="LOW", schema=DefenseChallenge)
+                        ch = resp.parsed or DefenseChallenge.model_validate_json(resp.text)
+                        st.session_state.feynman_challenge = ch.model_dump()
+                        st.session_state.seen_feynman_challenges.append(ch.prompt_title)
+                        st.session_state.feynman_eval = None
+                        st.toast(f"Fresh challenge ready via {um}!")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(friendly_error_message(e))
+
     opts = ([c.heading for c in mod.concepts] + ["Custom Topic"]) if mod else ["Custom Topic"]
     d_idx = opts.index(st.session_state.feynman_target_concept) if st.session_state.feynman_target_concept in opts else 0
 
     with st.container(border=True):
-        sel_c = st.selectbox("Concept to Defend", opts, index=d_idx)
-        st.session_state.feynman_target_concept = sel_c
-        if sel_c == "Custom Topic":
-            sel_c = st.text_input("Custom Concept", placeholder="e.g., Noether's Theorem, Bayesian Updating, Doctrine of Estoppel", label_visibility="collapsed")
+        active_ch = st.session_state.feynman_challenge
+        if active_ch:
+            st.markdown(
+                f"<div class='callout-accent'><b>Fresh Challenge — {html.escape(active_ch['prompt_title'])}:</b> "
+                f"{html.escape(active_ch['scenario_prompt'])}</div>",
+                unsafe_allow_html=True,
+            )
+            c_use, c_clr = st.columns([2.5, 0.9], vertical_alignment="center")
+            with c_use:
+                st.caption("Your written or spoken defense below will be graded directly against this scenario.")
+            with c_clr:
+                if st.button("Use Concept List Instead", use_container_width=True):
+                    st.session_state.feynman_challenge = None
+                    st.rerun()
+            sel_c = f"{active_ch['prompt_title']}: {active_ch['scenario_prompt']}"
+        else:
+            sel_c = st.selectbox("Concept to Defend", opts, index=d_idx)
+            st.session_state.feynman_target_concept = sel_c
+            if sel_c == "Custom Topic":
+                sel_c = st.text_input("Custom Concept", placeholder="e.g., Noether's Theorem, Bayesian Updating, Doctrine of Estoppel", label_visibility="collapsed")
+
         ftxt = st.text_area("Written Defense", height=150, label_visibility="collapsed", placeholder="Explain the core mechanism, assumptions, equations/rules, and boundary cases...")
         fc1, fc2 = st.columns([1.2, 2], vertical_alignment="center")
         with fc1:
@@ -1478,21 +1616,90 @@ elif st.session_state.workspace == "Feynman":
 
 
 # =========================================================
-# WORKSPACE 5: EXAM ARENA & MISTAKE VAULT
+# WORKSPACE 5: EXAM ARENA (FRESH RETAKES + DYNAMIC Q COUNT)
 # =========================================================
 elif st.session_state.workspace == "Arena":
     if not mod:
         render_empty_state("Timed Exam Arena", "Forge a study module first to launch a rubric-scored mock assessment and Mistake Vault.")
     else:
-        s1, s2 = st.columns([1.25, 1.15], gap="medium", vertical_alignment="bottom")
+        # Helper to generate a brand-new, non-repeating test set
+        def launch_fresh_exam(num_qs: int, diff_mix: str):
+            if not api_key:
+                st.error("API key missing.")
+                return
+            with st.spinner(f"Generating {num_qs} brand-new, unseen questions ({diff_mix})..."):
+                try:
+                    avoid_list = "\n".join(f"- {q[:125]}" for q in st.session_state.seen_exam_questions[-30:])
+                    concepts_ctx = "; ".join(c.heading for c in mod.concepts)
+                    principles_ctx = "; ".join(p.name for p in mod.core_principles)
+                    diff_instruction = {
+                        "Balanced Mix": "Mix Foundational (~30%), Intermediate (~40%), and Advanced (~30%) questions.",
+                        "Foundational": "Focus ~80% on Foundational conceptual clarity and ~20% on Intermediate checks.",
+                        "Intermediate": "Focus heavily on Intermediate analytical and applied multi-step problems.",
+                        "Advanced / Exam-Hard": "Focus ~80% on Advanced, tricky exam-grade edge cases, derivations, and synthesis.",
+                    }.get(diff_mix, "Mix Foundational, Intermediate, and Advanced questions.")
+
+                    prompt = (
+                        f"You are an examiner writing Attempt #{st.session_state.exam_attempt_num + 1} for '{mod.title}' "
+                        f"({academic_level}, {subject_label}, {assessment_goal}).\n"
+                        f"Generate EXACTLY {num_qs} BRAND-NEW, original MCQs with 4 distinct options (no A/B/C/D prefixes), "
+                        f"valid correct_index (0-3), difficulty tag, subtopic, and rigorous step-by-step solution.\n"
+                        f"{diff_instruction}\n"
+                        f"Core Principles: {principles_ctx}\n"
+                        f"Concepts: {concepts_ctx}\n"
+                        f"Source Notes Excerpt: {st.session_state.source_text[:1400]}\n"
+                        f"STRICT ANTI-REPEAT RULE — Do NOT repeat, copy, or lightly reword ANY of these previously asked questions:\n"
+                        f"{avoid_list or 'None'}\n"
+                        f"Explore fresh sub-angles, numerical variations, conceptual reversals, and real-world applications."
+                    )
+                    resp, um = generate_resilient(get_client(api_key), model_choice, prompt, depth=thinking_depth, schema=ExamSetBatch)
+                    new_set = resp.parsed or ExamSetBatch.model_validate_json(resp.text)
+
+                    mod.exam_questions = new_set.questions
+                    st.session_state.exam_attempt_num += 1
+                    st.session_state.exam_set_focus = new_set.set_focus
+                    st.session_state.exam_answers = {}
+                    st.session_state.exam_submitted = False
+                    st.session_state.exam_accuracy_pct = 0
+                    for nq in new_set.questions:
+                        if nq.question not in st.session_state.seen_exam_questions:
+                            st.session_state.seen_exam_questions.append(nq.question)
+                    st.toast(f"Attempt #{st.session_state.exam_attempt_num}: {len(new_set.questions)} fresh questions ready via {um}!")
+                    st.rerun()
+                except Exception as e:
+                    st.error(friendly_error_message(e))
+
+        # Arena Control Deck: Rubric + Exam Clock + Dynamic Question Generator
+        s1, s2 = st.columns([1.2, 1.2], gap="medium", vertical_alignment="bottom")
         schemes = {"University / Licensing (+1 / 0)": (1.0, 0.0), "Competitive Negative (+4 / -1)": (4.0, -1.0), "Partial Penalty (+1 / -0.25)": (1.0, -0.25), "Strict Penalty (+4 / -2)": (4.0, -2.0)}
         with s1:
             pos_m, neg_m = schemes[st.selectbox("Scoring Rubric", list(schemes.keys()))]
         with s2:
-            render_exam_stopwatch(t, exam_id="".join(c if c.isalnum() else "_" for c in mod.title.lower()))
+            safe_eid = "".join(c if c.isalnum() else "_" for c in mod.title.lower())
+            render_exam_stopwatch(t, exam_id=f"{safe_eid}_a{st.session_state.exam_attempt_num}")
+
+        with st.container(border=True):
+            cfg1, cfg2, cfg3 = st.columns([1.3, 1.35, 1.35], vertical_alignment="bottom")
+            with cfg1:
+                arena_q_count = st.slider("Questions for Next Test", 3, 15, int(st.session_state.q_count), key="arena_q_slider")
+                st.session_state.q_count = arena_q_count
+            with cfg2:
+                diff_opts = ["Balanced Mix", "Foundational", "Intermediate", "Advanced / Exam-Hard"]
+                diff_mix = st.selectbox("Difficulty Focus", diff_opts, index=diff_opts.index(st.session_state.arena_diff_mix))
+                st.session_state.arena_diff_mix = diff_mix
+            with cfg3:
+                gen_fresh_top = st.button("Generate Fresh Test", icon=":material/autorenew:", use_container_width=True)
+
+            seen_cnt = len(st.session_state.seen_exam_questions)
+            focus_note = f" · {st.session_state.exam_set_focus}" if st.session_state.exam_set_focus else ""
+            st.caption(f"Attempt #{st.session_state.exam_attempt_num} ({len(mod.exam_questions)} Qs) · {seen_cnt} unique questions tracked (no repeats){focus_note}")
+
+        if gen_fresh_top:
+            launch_fresh_exam(arena_q_count, diff_mix)
 
         atab, vtab = st.tabs([f"Live Assessment ({len(mod.exam_questions)} Qs)", f"Mistake Vault ({len(st.session_state.mistake_vault)})"])
         labels = ["A", "B", "C", "D"]
+        att = st.session_state.exam_attempt_num
 
         with atab:
             for idx, q in enumerate(mod.exam_questions):
@@ -1500,7 +1707,15 @@ elif st.session_state.workspace == "Arena":
                 ans = max(0, min(q.correct_index, len(opts) - 1))
                 with st.container(border=True):
                     st.markdown(f"**Q{idx + 1}.** `{q.difficulty}` · *{q.subtopic}*  \n\n{q.question}")
-                    pick = st.radio(f"Q{idx + 1}", list(range(len(opts))), format_func=lambda i, o=opts: f"{labels[i]}) {o[i]}", index=st.session_state.exam_answers.get(idx, None), key=f"aq_{idx}", label_visibility="collapsed", disabled=st.session_state.exam_submitted)
+                    pick = st.radio(
+                        f"Q{idx + 1}",
+                        list(range(len(opts))),
+                        format_func=lambda i, o=opts: f"{labels[i]}) {o[i]}",
+                        index=st.session_state.exam_answers.get(idx, None),
+                        key=f"aq_{att}_{idx}",
+                        label_visibility="collapsed",
+                        disabled=st.session_state.exam_submitted,
+                    )
                     if pick is not None:
                         st.session_state.exam_answers[idx] = pick
                     if st.session_state.exam_submitted:
@@ -1513,27 +1728,32 @@ elif st.session_state.workspace == "Arena":
                             st.error(f"Wrong ({neg_m:g}) — Correct: {labels[ans]}) {opts[ans]}")
                         st.info(f"**Rationale:** {q.solution}")
 
-            b1, b2 = st.columns([2, 1])
-            with b1:
-                if not st.session_state.exam_submitted and st.button("Submit & Grade Assessment", icon=":material/check_circle:", type="primary", use_container_width=True):
+            if not st.session_state.exam_submitted:
+                if st.button("Submit & Grade Assessment", icon=":material/check_circle:", type="primary", use_container_width=True):
                     st.session_state.exam_submitted = True
-                    seen = {m["question"] for m in st.session_state.mistake_vault}
+                    seen_vault = {m["question"] for m in st.session_state.mistake_vault}
                     hits = 0
                     for idx, q in enumerate(mod.exam_questions):
                         ans = max(0, min(q.correct_index, len(q.options[:4]) - 1))
                         if st.session_state.exam_answers.get(idx) == ans:
                             hits += 1
-                        elif q.question not in seen:
+                        elif q.question not in seen_vault:
                             st.session_state.mistake_vault.append({"subtopic": q.subtopic, "difficulty": q.difficulty, "question": q.question, "correct_option": q.options[ans], "solution": q.solution})
-                    st.session_state.exam_accuracy_pct = int((hits / max(1, len(mod.exam_questions))) * 100)
+                    acc_now = int((hits / max(1, len(mod.exam_questions))) * 100)
+                    st.session_state.exam_accuracy_pct = acc_now
+                    st.session_state.best_exam_accuracy_pct = max(st.session_state.best_exam_accuracy_pct, acc_now)
                     st.toast("Assessment graded — Mastery Score updated!")
                     st.rerun()
-            with b2:
-                if st.session_state.exam_submitted and st.button("Retake Assessment", icon=":material/refresh:", use_container_width=True):
-                    st.session_state.exam_submitted, st.session_state.exam_answers, st.session_state.exam_accuracy_pct = False, {}, 0
-                    st.rerun()
+            else:
+                b1, b2 = st.columns([2, 1])
+                with b1:
+                    if st.button(f"Retake With {arena_q_count} New Questions", icon=":material/bolt:", type="primary", use_container_width=True):
+                        launch_fresh_exam(arena_q_count, diff_mix)
+                with b2:
+                    if st.button("Retry Same Questions", icon=":material/refresh:", use_container_width=True):
+                        st.session_state.exam_submitted, st.session_state.exam_answers, st.session_state.exam_accuracy_pct = False, {}, 0
+                        st.rerun()
 
-            if st.session_state.exam_submitted:
                 cor = wrg = skp = 0
                 dstat = {"Foundational": [0, 0], "Intermediate": [0, 0], "Advanced": [0, 0]}
                 for idx, q in enumerate(mod.exam_questions):
@@ -1551,8 +1771,8 @@ elif st.session_state.workspace == "Arena":
                 acc = int((cor / max(1, len(mod.exam_questions))) * 100)
                 st.markdown("<br>", unsafe_allow_html=True)
                 a1, a2, a3 = st.columns(3)
-                a1.markdown(f"<div class='kpi-card'><div class='kpi-val'>{cor*pos_m+wrg*neg_m:g} / {len(mod.exam_questions)*pos_m:g}</div><div class='kpi-lbl'>Total Score</div></div>", unsafe_allow_html=True)
-                a2.markdown(f"<div class='kpi-card' style='display:flex;align-items:center;gap:12px;'>{svg_circular_ring(acc,t['accent'],t['accent_2'],t['border'],44,4.0)}<div><div class='kpi-val'>{acc}%</div><div class='kpi-lbl'>Overall Accuracy</div></div></div>", unsafe_allow_html=True)
+                a1.markdown(f"<div class='kpi-card'><div class='kpi-val'>{cor*pos_m+wrg*neg_m:g} / {len(mod.exam_questions)*pos_m:g}</div><div class='kpi-lbl'>Attempt #{att} Score</div></div>", unsafe_allow_html=True)
+                a2.markdown(f"<div class='kpi-card' style='display:flex;align-items:center;gap:12px;'>{svg_circular_ring(acc,t['accent'],t['accent_2'],t['border'],44,4.0)}<div><div class='kpi-val'>{acc}%</div><div class='kpi-lbl'>Best: {st.session_state.best_exam_accuracy_pct}%</div></div></div>", unsafe_allow_html=True)
                 a3.markdown(f"<div class='kpi-card'><div class='kpi-val'>{cor}✓ · {wrg}✗ · {skp}–</div><div class='kpi-lbl'>Breakdown</div></div>", unsafe_allow_html=True)
                 c1, c2 = st.columns(2, gap="medium")
                 with c1:
@@ -1574,36 +1794,50 @@ elif st.session_state.workspace == "Arena":
                         st.markdown(m["question"])
                         st.success(f"**Correct Answer:** {m['correct_option']}")
                         st.markdown(f"**Rationale:** {m['solution']}")
-                vc1, vc2 = st.columns([2, 1])
+                vc1, vc2, vc3 = st.columns([0.9, 1.7, 0.9], vertical_alignment="bottom")
                 with vc1:
-                    if st.button("Generate 3-Question Recovery Drill", icon=":material/bolt:", type="primary", use_container_width=True):
+                    rec_q_n = st.selectbox("Drill Size", [3, 5, 8], index=0)
+                with vc2:
+                    if st.button(f"Generate {rec_q_n}-Q Fresh Recovery Drill", icon=":material/bolt:", type="primary", use_container_width=True):
                         if not api_key:
                             st.error("API key missing.")
                         else:
-                            with st.spinner("Building targeted remediation questions..."):
+                            with st.spinner(f"Building {rec_q_n} fresh remediation questions..."):
                                 try:
                                     weak = ", ".join(sorted({m["subtopic"] for m in vault}))
-                                    resp, _ = generate_resilient(get_client(api_key), model_choice, f"Create 3 fresh {academic_level} {subject_label} remediation MCQs ({assessment_goal}) targeting: {weak}.", depth="LOW", schema=RecoveryDrill)
-                                    st.session_state.recovery_drill = resp.parsed or RecoveryDrill.model_validate_json(resp.text)
+                                    avoid_r = "\n".join(f"- {q[:110]}" for q in st.session_state.seen_exam_questions[-25:])
+                                    prompt_r = (
+                                        f"Create EXACTLY {rec_q_n} brand-new {academic_level} {subject_label} remediation MCQs ({assessment_goal}) "
+                                        f"targeting these weak subtopics: {weak}. Do NOT repeat any of these previously asked questions:\n{avoid_r}"
+                                    )
+                                    resp, _ = generate_resilient(get_client(api_key), model_choice, prompt_r, depth="LOW", schema=RecoveryDrill)
+                                    dr = resp.parsed or RecoveryDrill.model_validate_json(resp.text)
+                                    st.session_state.recovery_drill = dr
+                                    st.session_state.recovery_attempt_num += 1
                                     st.session_state.recovery_answers, st.session_state.recovery_submitted, st.session_state.recovery_accuracy_pct = {}, False, 0
+                                    for nq in dr.questions:
+                                        if nq.question not in st.session_state.seen_exam_questions:
+                                            st.session_state.seen_exam_questions.append(nq.question)
+                                    st.rerun()
                                 except Exception as e:
                                     st.error(friendly_error_message(e))
-                with vc2:
+                with vc3:
                     if st.button("Clear Vault", icon=":material/delete:", use_container_width=True):
                         st.session_state.mistake_vault, st.session_state.recovery_drill = [], None
                         st.rerun()
 
                 drill: RecoveryDrill | None = st.session_state.recovery_drill
+                r_att = st.session_state.recovery_attempt_num
                 if drill:
                     st.markdown("---")
-                    st.markdown("#### Targeted Recovery Drill")
+                    st.markdown(f"#### Targeted Recovery Drill ({len(drill.questions)} Qs)")
                     st.caption(drill.focus_summary)
                     for idx, q in enumerate(drill.questions):
                         opts = q.options[:4]
                         ans = max(0, min(q.correct_index, len(opts) - 1))
                         with st.container(border=True):
                             st.markdown(f"**R{idx + 1}.** *{q.subtopic}* — {q.question}")
-                            pk = st.radio(f"R{idx}", list(range(len(opts))), format_func=lambda i, o=opts: f"{labels[i]}) {o[i]}", index=st.session_state.recovery_answers.get(idx, None), key=f"rq_{idx}", label_visibility="collapsed", disabled=st.session_state.recovery_submitted)
+                            pk = st.radio(f"R{idx}", list(range(len(opts))), format_func=lambda i, o=opts: f"{labels[i]}) {o[i]}", index=st.session_state.recovery_answers.get(idx, None), key=f"rq_{r_att}_{idx}", label_visibility="collapsed", disabled=st.session_state.recovery_submitted)
                             if pk is not None:
                                 st.session_state.recovery_answers[idx] = pk
                             if st.session_state.recovery_submitted:
@@ -1631,7 +1865,7 @@ elif st.session_state.workspace == "Audio":
         with st.container(border=True):
             c1, c2, c3 = st.columns(3)
             aud_lang = c1.selectbox("Language", ["English", "Academic Seminar English", "Hinglish", "Hindi", "Spanish", "French", "German"])
-            aud_fmt = c2.selectbox("Format", ["90s Executive Briefing", "Deep-Dive Seminar Explainer", "Key Frameworks & Pitfall Review"])
+            aud_fmt = c2.selectbox("Format", ["90s Executive Briefing", "Deep-Dive Seminar Explainer", "Key Frameworks & Pitfall Review", "Rapid Oral Quiz (Q&A Pauses)"])
             aud_voice = c3.selectbox("Narrator Voice", ["Kore", "Puck", "Fenrir", "Aoede", "Charon"])
             gen_aud = st.button("Generate Script & Synthesize Voice", icon=":material/graphic_eq:", type="primary", use_container_width=True)
 
@@ -1641,7 +1875,7 @@ elif st.session_state.workspace == "Audio":
             else:
                 with st.status("Producing audio briefing...", expanded=True) as status:
                     try:
-                        sp = f"Write a spoken audio script (~160 words) for a {academic_level} {subject_label} student ({assessment_goal}). Topic: {mod.title}. Brief: {mod.executive_brief}. Pitfalls: {'; '.join(c.heading + ': ' + c.critical_pitfall for c in mod.concepts)}. Format: {aud_fmt}. Language: {aud_lang}. Output ONLY spoken words (no markdown, no LaTeX symbols)."
+                        sp = f"Write a spoken audio script (~170 words) for a {academic_level} {subject_label} student ({assessment_goal}). Topic: {mod.title}. Brief: {mod.executive_brief}. Pitfalls: {'; '.join(c.heading + ': ' + c.critical_pitfall for c in mod.concepts)}. Format: {aud_fmt}. Language: {aud_lang}. Output ONLY spoken words (no markdown, no LaTeX symbols)."
                         sr, _ = generate_resilient(get_client(api_key), model_choice, sp, depth="LOW")
                         st.session_state.podcast_script = (sr.text or "").strip()
                         st.session_state.podcast_audio = None
@@ -1669,7 +1903,7 @@ elif st.session_state.workspace == "Audio":
 
 
 # =========================================================
-# WORKSPACE 7: SOCRATIC & RESEARCH LAB
+# WORKSPACE 7: SOCRATIC & RESEARCH LAB (WITH FRESH PRACTICE PROBLEMS)
 # =========================================================
 elif st.session_state.workspace == "Lab":
     st.markdown("### Socratic & Research Lab")
@@ -1686,9 +1920,9 @@ elif st.session_state.workspace == "Lab":
             st.markdown(m["content"])
 
     qps = [
+        ("Fresh Problem", "Give me ONE brand-new, unseen practice problem on this topic (different from any earlier problem in this chat). Present the problem clearly and ask me for my first step before revealing the solution."),
         ("First Principles", "Walk me through the core principle of this topic from first principles, highlighting every hidden assumption."),
         ("Counterexample", "Give me a sharp edge case or counterexample where standard intuition for this topic breaks down."),
-        ("Seminar Debate", "Present two competing scholarly perspectives on this topic and challenge me to defend one."),
         ("Mental Model", "Compress the core principles and pitfalls of this topic into a crisp mental model or checklist."),
     ]
     chip_q = None
