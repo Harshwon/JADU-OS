@@ -96,7 +96,7 @@ class RecoveryDrill(BaseModel):
 
 
 # =========================================================
-# 2. 5-THEME ORBITAL GLASS ENGINE & BACKDROPS
+# 2. 5-THEME ORBITAL GLASS ENGINE & CLEAN PROFILE LABELS
 # =========================================================
 BACKDROP_PHOTOS = {
     "Midnight Aurora": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1920&q=80",
@@ -117,13 +117,15 @@ THEMES = {
             "radial-gradient(ellipse 48% 42% at 12% 85%, rgba(129, 140, 248, 0.16), transparent 62%), "
             "linear-gradient(180deg, rgba(6, 10, 22, 0.84) 0%, rgba(10, 16, 34, 0.90) 100%)"
         ),
-        "surface": "rgba(18, 26, 48, 0.68)",
+        "surface": "rgba(18, 26, 48, 0.70)",
         "surface_solid": "#10172C",
-        "surface_alt": "rgba(25, 36, 66, 0.72)",
+        "surface_alt": "rgba(25, 36, 66, 0.74)",
         "surface_alt_solid": "#192442",
-        "pill_bg": "rgba(255, 255, 255, 0.055)",
-        "border": "rgba(148, 163, 184, 0.22)",
-        "border_hover": "rgba(56, 189, 248, 0.62)",
+        "pill_bg": "rgba(255, 255, 255, 0.06)",
+        "btn_bg": "linear-gradient(180deg, rgba(34, 48, 86, 0.76) 0%, rgba(18, 26, 48, 0.86) 100%)",
+        "btn_hover": "linear-gradient(180deg, rgba(44, 64, 112, 0.88) 0%, rgba(24, 36, 66, 0.92) 100%)",
+        "border": "rgba(148, 163, 184, 0.24)",
+        "border_hover": "rgba(56, 189, 248, 0.68)",
         "text": "#F1F5F9",
         "muted": "#94A3B8",
         "accent": "#22D3EE",
@@ -150,13 +152,15 @@ THEMES = {
             "radial-gradient(ellipse 45% 40% at 88% 82%, rgba(52, 211, 153, 0.12), transparent 60%), "
             "linear-gradient(180deg, rgba(8, 11, 14, 0.86) 0%, rgba(11, 15, 20, 0.92) 100%)"
         ),
-        "surface": "rgba(18, 22, 28, 0.76)",
+        "surface": "rgba(18, 22, 28, 0.78)",
         "surface_solid": "#12161C",
-        "surface_alt": "rgba(26, 32, 40, 0.80)",
+        "surface_alt": "rgba(26, 32, 40, 0.82)",
         "surface_alt_solid": "#1A2028",
-        "pill_bg": "rgba(255, 255, 255, 0.05)",
-        "border": "rgba(255, 255, 255, 0.12)",
-        "border_hover": "rgba(16, 185, 129, 0.58)",
+        "pill_bg": "rgba(255, 255, 255, 0.055)",
+        "btn_bg": "linear-gradient(180deg, rgba(34, 42, 52, 0.82) 0%, rgba(20, 25, 32, 0.90) 100%)",
+        "btn_hover": "linear-gradient(180deg, rgba(42, 54, 66, 0.90) 0%, rgba(24, 32, 40, 0.94) 100%)",
+        "border": "rgba(255, 255, 255, 0.14)",
+        "border_hover": "rgba(16, 185, 129, 0.64)",
         "text": "#F3F5F8",
         "muted": "#8F98A8",
         "accent": "#10B981",
@@ -183,13 +187,15 @@ THEMES = {
             "radial-gradient(ellipse 45% 40% at 85% 20%, rgba(251, 146, 60, 0.12), transparent 60%), "
             "linear-gradient(180deg, rgba(19, 16, 14, 0.86) 0%, rgba(24, 20, 17, 0.92) 100%)"
         ),
-        "surface": "rgba(30, 25, 21, 0.78)",
+        "surface": "rgba(30, 25, 21, 0.80)",
         "surface_solid": "#1E1915",
-        "surface_alt": "rgba(42, 35, 29, 0.82)",
+        "surface_alt": "rgba(42, 35, 29, 0.84)",
         "surface_alt_solid": "#2A231D",
-        "pill_bg": "rgba(245, 239, 230, 0.055)",
-        "border": "rgba(245, 239, 230, 0.13)",
-        "border_hover": "rgba(234, 179, 8, 0.58)",
+        "pill_bg": "rgba(245, 239, 230, 0.06)",
+        "btn_bg": "linear-gradient(180deg, rgba(54, 44, 36, 0.84) 0%, rgba(32, 26, 21, 0.90) 100%)",
+        "btn_hover": "linear-gradient(180deg, rgba(68, 56, 44, 0.92) 0%, rgba(42, 34, 27, 0.94) 100%)",
+        "border": "rgba(245, 239, 230, 0.15)",
+        "border_hover": "rgba(234, 179, 8, 0.64)",
         "text": "#F5EFE6",
         "muted": "#A89B8C",
         "accent": "#EAB308",
@@ -219,9 +225,11 @@ THEMES = {
         "surface_solid": "#FFFFFF",
         "surface_alt": "rgba(239, 235, 226, 0.88)",
         "surface_alt_solid": "#EFEBE2",
-        "pill_bg": "rgba(15, 118, 110, 0.05)",
-        "border": "rgba(23, 25, 30, 0.13)",
-        "border_hover": "rgba(15, 118, 110, 0.50)",
+        "pill_bg": "rgba(15, 118, 110, 0.06)",
+        "btn_bg": "linear-gradient(180deg, #FFFFFF 0%, #F4F0E8 100%)",
+        "btn_hover": "linear-gradient(180deg, #FFFFFF 0%, #E8F4F2 100%)",
+        "border": "rgba(23, 25, 30, 0.14)",
+        "border_hover": "rgba(15, 118, 110, 0.56)",
         "text": "#17191E",
         "muted": "#5E6472",
         "accent": "#0F766E",
@@ -251,9 +259,11 @@ THEMES = {
         "surface_solid": "#FFFFFF",
         "surface_alt": "rgba(235, 241, 249, 0.88)",
         "surface_alt_solid": "#EBF1F9",
-        "pill_bg": "rgba(37, 99, 235, 0.05)",
-        "border": "rgba(15, 23, 42, 0.12)",
-        "border_hover": "rgba(37, 99, 235, 0.50)",
+        "pill_bg": "rgba(37, 99, 235, 0.06)",
+        "btn_bg": "linear-gradient(180deg, #FFFFFF 0%, #EEF4FC 100%)",
+        "btn_hover": "linear-gradient(180deg, #FFFFFF 0%, #E0ECFF 100%)",
+        "border": "rgba(15, 23, 42, 0.13)",
+        "border_hover": "rgba(37, 99, 235, 0.56)",
         "text": "#0F172A",
         "muted": "#475569",
         "accent": "#2563EB",
@@ -272,6 +282,40 @@ THEMES = {
         "blur": "10px",
     },
 }
+
+# Crisp display labels (never truncate in sidebar) mapped to full prompt specifications
+LEVEL_MAP = {
+    "Undergraduate": "Undergraduate (B.S. / B.Tech / B.A.)",
+    "Master's / Graduate": "Master's / Graduate",
+    "Doctoral / PhD": "Doctoral / Research (PhD)",
+    "Medical / Law / Pro": "Medical / Law / Professional",
+    "High School / Pre-Uni": "High School / Pre-University",
+    "Self-Learner": "Independent / Self-Learner",
+}
+
+DISCIPLINE_OPTIONS = [
+    "Physics & Engineering",
+    "Computer Science & AI",
+    "Math & Statistics",
+    "Chemistry & Materials",
+    "Biology & Medicine",
+    "Economics & Finance",
+    "Law & Public Policy",
+    "Humanities & Philosophy",
+    "History & Social Sci",
+    "Interdisciplinary",
+]
+
+GOAL_MAP = {
+    "University Exams": "University Exams (Midterms / Finals)",
+    "Research & Literature": "Research Paper & Literature Mastery",
+    "Competitive Exams": "Graduate & Competitive Exams (GRE / GATE / GMAT / MCAT / JEE)",
+    "Professional Licensing": "Professional Licensing (USMLE / CFA / CPA / Bar)",
+    "First-Principles Mastery": "Deep First-Principles Mastery",
+}
+
+LEVEL_OPTIONS = list(LEVEL_MAP.keys())
+GOAL_OPTIONS = list(GOAL_MAP.keys())
 
 DOMAIN_PRESETS = {
     "Transformers (AI)": {
@@ -304,7 +348,7 @@ DOMAIN_PRESETS = {
     },
     "Cardiac Physiology": {
         "icon": ":material/favorite:",
-        "level": "Medical / Law / Professional",
+        "level": "Medical / Law / Pro",
         "discipline": "Biology & Medicine",
         "course": "Cardiovascular Physiology",
         "text": (
@@ -317,7 +361,7 @@ DOMAIN_PRESETS = {
     },
     "Judicial Review": {
         "icon": ":material/gavel:",
-        "level": "Medical / Law / Professional",
+        "level": "Medical / Law / Pro",
         "discipline": "Law & Public Policy",
         "course": "Constitutional Law",
         "text": (
@@ -575,7 +619,7 @@ def synthesize_gemini_tts(api_key: str, transcript: str, voice_name: str, style_
 
 def export_vault_json(level: str, discipline: str, course: str, goal: str) -> str:
     payload = {
-        "jadu_version": "4.1",
+        "jadu_version": "4.2",
         "profile": {
             "academic_level": level,
             "discipline": discipline,
@@ -595,7 +639,6 @@ def export_vault_json(level: str, discipline: str, course: str, goal: str) -> st
 # 4. ZERO-LAG GPU CURSOR & VISIBLE CONSTELLATION ENGINE
 # =========================================================
 def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cursor: bool):
-    """Mounts a zero-lag GPU-accelerated cursor ring & visible constellation canvas above the wallpaper."""
     cfg_json = json.dumps({
         "rgb1": t["accent_rgb"],
         "rgb2": t["accent2_rgb"],
@@ -613,7 +656,6 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
         const CFG = __CFG__;
         win.__JADU_FX_CFG__ = CFG;
 
-        // Cancel any previous loop on Streamlit reruns so animations never stack
         if (win.__JADU_FX_RAF__) {
           win.cancelAnimationFrame(win.__JADU_FX_RAF__);
           win.__JADU_FX_RAF__ = null;
@@ -621,7 +663,6 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
 
         const appRoot = doc.querySelector('.stApp') || doc.body;
 
-        // 1. Mount constellation canvas INSIDE .stApp (above wallpaper, below UI)
         let canvas = doc.getElementById('jadu-constellation-canvas');
         if (canvas && canvas.parentNode !== appRoot) {
           canvas.remove();
@@ -644,7 +685,6 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
         }
         canvas.style.opacity = CFG.constellation ? '1' : '0';
 
-        // 2. Zero-lag GPU-only circular cursor aura (transform + scale ONLY, no width/height reflow)
         let aura = doc.getElementById('jadu-cursor-aura');
         if (!aura) {
           aura = doc.createElement('div');
@@ -671,7 +711,6 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
         aura.style.background = `radial-gradient(circle, rgba(${CFG.rgb1}, ${CFG.isDark ? 0.24 : 0.14}) 0%, rgba(${CFG.rgb2}, 0.06) 56%, transparent 74%)`;
         aura.style.boxShadow = `0 0 18px rgba(${CFG.rgb1}, ${CFG.isDark ? 0.32 : 0.16})`;
 
-        // Attach instant pointer tracking once
         if (!win.__JADU_FX_V41__) {
           win.__JADU_FX_V41__ = true;
           win.__JADU_MOUSE__ = { x: -9999, y: -9999, active: false, down: false, hover: false };
@@ -716,7 +755,6 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
           }, { passive: true });
         }
 
-        // 3. Lightweight 60fps constellation loop (DPR=1, squared-distance checks)
         const ctx = canvas.getContext('2d');
         let w = 0, h = 0;
         const nodes = [];
@@ -789,7 +827,6 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
               }
             }
 
-            // Inter-node links
             ctx.lineWidth = 0.95;
             for (let i = 0; i < nodes.length; i++) {
               const a = nodes[i];
@@ -809,7 +846,6 @@ def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cu
               }
             }
 
-            // Cursor filaments & glowing nodes
             for (let i = 0; i < nodes.length; i++) {
               const n = nodes[i];
               let boost = 0;
@@ -1162,39 +1198,9 @@ def render_empty_state(title: str, subtitle: str):
 
 
 # =========================================================
-# 6. SESSION STATE & CRASH-PROOF NAVIGATION
+# 6. SESSION STATE & SAFE NAVIGATION
 # =========================================================
 WORKSPACES = ["Forge", "Atlas", "Recall", "Feynman", "Arena", "Audio", "Lab"]
-
-LEVEL_OPTIONS = [
-    "Undergraduate (B.S. / B.Tech / B.A.)",
-    "Master's / Graduate",
-    "Doctoral / Research (PhD)",
-    "Medical / Law / Professional",
-    "High School / Pre-University",
-    "Independent / Self-Learner",
-]
-
-DISCIPLINE_OPTIONS = [
-    "Physics & Engineering",
-    "Computer Science & AI",
-    "Mathematics & Statistics",
-    "Chemistry & Materials",
-    "Biology & Medicine",
-    "Economics & Finance",
-    "Law & Public Policy",
-    "Humanities & Philosophy",
-    "History & Social Sciences",
-    "Custom / Interdisciplinary",
-]
-
-GOAL_OPTIONS = [
-    "University Exams (Midterms / Finals)",
-    "Research Paper & Literature Mastery",
-    "Graduate / Competitive (GRE / GATE / GMAT / MCAT / JEE)",
-    "Professional Licensing (USMLE / CFA / CPA / Bar)",
-    "Deep First-Principles Mastery",
-]
 
 INIT_STATE = {
     "theme_name": "Midnight Aurora",
@@ -1228,6 +1234,14 @@ for k, v in INIT_STATE.items():
     if k not in st.session_state:
         st.session_state[k] = v
 
+# Gracefully normalize values if upgrading mid-session
+if st.session_state.academic_level not in LEVEL_OPTIONS:
+    st.session_state.academic_level = LEVEL_OPTIONS[0]
+if st.session_state.discipline not in DISCIPLINE_OPTIONS:
+    st.session_state.discipline = DISCIPLINE_OPTIONS[1]
+if st.session_state.assessment_goal not in GOAL_OPTIONS:
+    st.session_state.assessment_goal = GOAL_OPTIONS[0]
+
 if st.session_state._pending_workspace:
     st.session_state.workspace = st.session_state._pending_workspace
     st.session_state.workspace_nav = st.session_state._pending_workspace
@@ -1235,19 +1249,20 @@ if st.session_state._pending_workspace:
 
 
 # =========================================================
-# 7. SIDEBAR — CLEAN COLLAPSIBLE STUDIO DRAWER
+# 7. SIDEBAR — WIDE, NON-TRUNCATING STUDIO DRAWER
 # =========================================================
 with st.sidebar:
     st.markdown("### ◈ JADU Studio")
     st.caption("Academic profile, AI engine & session vault.")
 
     with st.expander("Academic Profile", icon=":material/school:", expanded=True):
-        academic_level = st.selectbox(
+        level_key = st.selectbox(
             "Academic Level",
             LEVEL_OPTIONS,
             index=LEVEL_OPTIONS.index(st.session_state.academic_level),
         )
-        st.session_state.academic_level = academic_level
+        st.session_state.academic_level = level_key
+        academic_level = LEVEL_MAP[level_key]
 
         discipline = st.selectbox(
             "Field / Discipline",
@@ -1264,12 +1279,14 @@ with st.sidebar:
         st.session_state.course_focus = course_focus
         subject_label = course_focus.strip() if course_focus.strip() else discipline
 
-        assessment_goal = st.selectbox(
+        goal_key = st.selectbox(
             "Goal / Target",
             GOAL_OPTIONS,
             index=GOAL_OPTIONS.index(st.session_state.assessment_goal),
         )
-        st.session_state.assessment_goal = assessment_goal
+        st.session_state.assessment_goal = goal_key
+        assessment_goal = GOAL_MAP[goal_key]
+
         q_count = st.slider("Assessment Questions", 4, 10, 5)
 
     with st.expander("Gemini AI Engine", icon=":material/tune:", expanded=False):
@@ -1296,7 +1313,7 @@ with st.sidebar:
 
     with st.expander("Study Vault (Save / Load)", icon=":material/folder:", expanded=False):
         if st.session_state.module is not None:
-            vault_json = export_vault_json(academic_level, discipline, course_focus, assessment_goal)
+            vault_json = export_vault_json(level_key, discipline, course_focus, goal_key)
             safe_name = "".join(c if c.isalnum() else "_" for c in st.session_state.module.title.lower())[:26]
             st.download_button(
                 "Save Session (.json)",
@@ -1322,6 +1339,8 @@ with st.sidebar:
                     st.session_state.academic_level = prof["academic_level"]
                 if prof.get("discipline") in DISCIPLINE_OPTIONS:
                     st.session_state.discipline = prof["discipline"]
+                if prof.get("assessment_goal") in GOAL_OPTIONS:
+                    st.session_state.assessment_goal = prof["assessment_goal"]
                 st.session_state.course_focus = prof.get("course_focus", "")
                 st.session_state._pending_workspace = "Atlas"
                 st.toast("Study Vault restored!")
@@ -1354,19 +1373,12 @@ bg_before_css = (
 
 
 # =========================================================
-# 8. ORBITAL GLASS & CIRCULAR PILL CSS (FIXED SIDEBAR + GPU BG)
+# 8. ORBITAL GLASS & ELEVATED PILL BUTTON CSS (v4.2)
 # =========================================================
 st.markdown(
     f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
-
-    :root {{
-        --jadu-accent: {t['accent']};
-        --jadu-accent2: {t['accent_2']};
-        --jadu-text: {t['text']};
-        --jadu-muted: {t['muted']};
-    }}
 
     html, body, [class*="css"] {{
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
@@ -1374,7 +1386,7 @@ st.markdown(
     }}
     code, pre, .mono {{ font-family: 'JetBrains Mono', monospace !important; }}
 
-    /* GPU-composited fixed background layer (eliminates scroll & cursor repaint lag) */
+    /* GPU-composited wallpaper layer */
     .stApp {{
         background: transparent !important;
         color: {t['text']};
@@ -1389,7 +1401,6 @@ st.markdown(
         pointer-events: none;
     }}
 
-    /* Content sits cleanly above the constellation canvas (z-index: 0) */
     [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
         position: relative;
         z-index: 1;
@@ -1405,21 +1416,20 @@ st.markdown(
         padding-bottom: 3.5rem;
     }}
 
-    /* Scrollbars */
     ::-webkit-scrollbar {{ width: 7px; height: 7px; }}
     ::-webkit-scrollbar-track {{ background: transparent; }}
     ::-webkit-scrollbar-thumb {{ background: {t['border']}; border-radius: 999px; }}
     ::-webkit-scrollbar-thumb:hover {{ background: {t['accent']}; }}
 
-    /* === FIXED SIDEBAR SPACING & SMOOTH NATIVE SCROLLING === */
+    /* === SIDEBAR: FULL WIDTH WHEN OPEN, ZERO GHOST STRIP WHEN CLOSED === */
     [data-testid="stSidebar"] {{
         background: {t['surface_solid']} !important;
         z-index: 5;
     }}
     [data-testid="stSidebar"][aria-expanded="true"] {{
-        width: 320px !important;
-        min-width: 300px !important;
-        max-width: 345px !important;
+        width: 348px !important;
+        min-width: 340px !important;
+        max-width: 370px !important;
         border-right: 1px solid {t['border']} !important;
     }}
     [data-testid="stSidebar"][aria-expanded="false"] {{
@@ -1436,14 +1446,17 @@ st.markdown(
         padding-bottom: 2.5rem !important;
     }}
     [data-testid="stSidebarUserContent"] {{
-        padding: 1rem 1rem 2.5rem 1rem !important;
+        padding: 0.9rem 0.9rem 2.5rem 0.9rem !important;
     }}
     [data-testid="stSidebar"] [data-testid="stExpander"] {{
         background: {t['surface_alt_solid']} !important;
         border: 1px solid {t['border']} !important;
-        border-radius: 16px !important;
-        margin-bottom: 0.55rem !important;
+        border-radius: 18px !important;
+        margin-bottom: 0.6rem !important;
         overflow: visible !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stExpanderDetails"] {{
+        padding: 0.35rem 0.72rem 0.85rem 0.72rem !important;
     }}
     [data-testid="stSidebar"] p,
     [data-testid="stSidebar"] label,
@@ -1454,7 +1467,7 @@ st.markdown(
         color: {t['text']} !important;
     }}
 
-    /* Consistent Typography Contrast */
+    /* Global high-contrast text */
     .stMarkdown, .stMarkdown p, .stMarkdown li, label, h1, h2, h3, h4 {{
         color: {t['text']} !important;
     }}
@@ -1462,7 +1475,7 @@ st.markdown(
         color: {t['muted']} !important;
     }}
 
-    /* Brand Header */
+    /* Brand & Hero */
     .brand-mark {{
         font-size: 1.32rem;
         font-weight: 800;
@@ -1470,25 +1483,17 @@ st.markdown(
         color: {t['text']};
         line-height: 1.15;
     }}
-    .brand-mark .diamond {{
-        color: {t['accent']};
-        margin-right: 4px;
-    }}
+    .brand-mark .diamond {{ color: {t['accent']}; margin-right: 4px; }}
     .brand-mark span.os {{
         background: linear-gradient(135deg, {t['accent']}, {t['accent_2']});
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }}
-    .brand-meta {{
-        font-size: 0.77rem;
-        color: {t['muted']};
-        margin-top: 2px;
-    }}
+    .brand-meta {{ font-size: 0.77rem; color: {t['muted']}; margin-top: 2px; }}
 
-    /* Hero Section */
     .forge-hero {{
         text-align: center;
-        margin: 1rem auto 1.2rem auto;
+        margin: 0.95rem auto 1.15rem auto;
         max-width: 720px;
     }}
     .forge-title {{
@@ -1505,10 +1510,10 @@ st.markdown(
         color: {t['muted']};
         font-size: 0.94rem;
         line-height: 1.5;
-        margin-top: 0.5rem;
+        margin-top: 0.45rem;
     }}
 
-    /* Frosted Orbital Glass Containers (Lightweight 12px blur for 60fps smoothness) */
+    /* Frosted Orbital Glass Cards */
     [data-testid="stVerticalBlockBorderWrapper"] {{
         background: {t['surface']} !important;
         backdrop-filter: blur({t['blur']});
@@ -1516,15 +1521,15 @@ st.markdown(
         border: 1px solid {t['border']} !important;
         border-radius: 26px !important;
         padding: 1.25rem 1.4rem !important;
-        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.09);
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }}
     [data-testid="stVerticalBlockBorderWrapper"]:hover {{
         border-color: {t['border_hover']} !important;
-        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.30), 0 0 22px rgba({t['accent_rgb']}, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.32), 0 0 22px rgba({t['accent_rgb']}, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.13);
     }}
 
-    /* === TRUE FULL-PILL FLOATING NAVIGATION DOCK === */
+    /* === FLOATING WORKSPACE PILL DOCK (HIGH-SPECIFICITY ACTIVE GLOW) === */
     div[data-testid="stSegmentedControl"] > div,
     div[data-testid="stButtonGroup"] > div {{
         background: {t['surface']} !important;
@@ -1532,22 +1537,21 @@ st.markdown(
         -webkit-backdrop-filter: blur({t['blur']});
         border: 1px solid {t['border']} !important;
         border-radius: 999px !important;
-        padding: 4px !important;
+        padding: 4px 5px !important;
         gap: 5px !important;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }}
     div[data-testid="stSegmentedControl"] button,
-    div[data-testid="stButtonGroup"] button,
-    button[kind="segmented_control"],
-    button[kind="segmented_controlActive"] {{
+    div[data-testid="stButtonGroup"] button {{
         border-radius: 999px !important;
         border: 1px solid transparent !important;
         background: transparent !important;
         color: {t['muted']} !important;
         font-weight: 600 !important;
         font-size: 0.84rem !important;
-        padding: 0.36rem 0.92rem !important;
-        transition: all 0.16s ease !important;
+        padding: 0.38rem 0.95rem !important;
+        min-height: 2.15rem !important;
+        transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }}
     div[data-testid="stSegmentedControl"] button:hover,
     div[data-testid="stButtonGroup"] button:hover {{
@@ -1557,143 +1561,221 @@ st.markdown(
     }}
     div[data-testid="stSegmentedControl"] button[aria-pressed="true"],
     div[data-testid="stButtonGroup"] button[aria-pressed="true"],
-    button[kind="segmented_controlActive"],
-    button[data-testid="stBaseButton-segmented_controlActive"] {{
-        background: linear-gradient(135deg, rgba({t['accent_rgb']}, 0.22), rgba({t['accent2_rgb']}, 0.20)) !important;
-        color: {t['text']} !important;
+    div[data-testid="stButtonGroup"] button[data-testid="stBaseButton-segmented_controlActive"],
+    button[data-testid="stBaseButton-segmented_controlActive"],
+    button[kind="segmented_controlActive"] {{
+        background: linear-gradient(135deg, rgba({t['accent_rgb']}, 0.26) 0%, rgba({t['accent2_rgb']}, 0.24) 100%) !important;
+        color: #FFFFFF !important;
         border: 1.5px solid {t['accent']} !important;
-        box-shadow: 0 0 16px rgba({t['accent_rgb']}, 0.36), inset 0 0 8px rgba({t['accent_rgb']}, 0.16) !important;
+        box-shadow: 0 0 18px rgba({t['accent_rgb']}, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }}
+    button[data-testid="stBaseButton-segmented_controlActive"] p,
+    button[data-testid="stBaseButton-segmented_controlActive"] span {{
+        color: {'#FFFFFF' if t['mode'] == 'dark' else t['text']} !important;
     }}
 
-    /* === PILL RADIO CONTROLS (ZERO RED DOT) === */
-    div[data-testid="stRadio"] > div[role="radiogroup"] {{
+    /* === TACTILE PILL RADIO CONTROLS (COMPOSER & LAB MODES) === */
+    [data-testid="stRadio"] [role="radiogroup"] {{
         gap: 8px !important;
-        flex-wrap: wrap;
+        flex-wrap: wrap !important;
     }}
-    div[data-testid="stRadio"] label[data-baseweb="radio"] {{
+    [data-testid="stRadio"] [role="radiogroup"] > label {{
         background: {t['pill_bg']} !important;
         border: 1px solid {t['border']} !important;
         border-radius: 999px !important;
-        padding: 0.34rem 0.9rem !important;
+        padding: 0.36rem 0.95rem !important;
         margin: 0 !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
         transition: all 0.16s ease !important;
     }}
-    div[data-testid="stRadio"] label[data-baseweb="radio"]:hover {{
+    [data-testid="stRadio"] [role="radiogroup"] > label:hover {{
         border-color: {t['border_hover']} !important;
+        background: rgba({t['accent_rgb']}, 0.09) !important;
     }}
-    div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {{
-        background: rgba({t['accent_rgb']}, 0.14) !important;
+    [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) {{
+        background: rgba({t['accent_rgb']}, 0.16) !important;
         border-color: {t['accent']} !important;
-        box-shadow: 0 0 12px rgba({t['accent_rgb']}, 0.20) !important;
+        box-shadow: 0 0 14px rgba({t['accent_rgb']}, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
     }}
-    div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {{
+    [data-testid="stRadio"] [role="radiogroup"] > label > div:first-child {{
         border-color: {t['accent']} !important;
     }}
-    div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) > div:first-child {{
+    [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) > div:first-child {{
         background-color: {t['accent']} !important;
         border-color: {t['accent']} !important;
     }}
 
     /* === PILL-WRAPPED TOGGLE === */
-    div[data-testid="stCheckbox"] {{
+    [data-testid="stCheckbox"] {{
         display: flex;
         justify-content: flex-end;
     }}
-    div[data-testid="stCheckbox"] label {{
+    [data-testid="stCheckbox"] label {{
         background: {t['pill_bg']} !important;
         border: 1px solid {t['border']} !important;
         border-radius: 999px !important;
-        padding: 0.32rem 0.85rem !important;
+        padding: 0.34rem 0.9rem !important;
         gap: 0.5rem !important;
-        transition: border-color 0.16s ease;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        transition: all 0.16s ease !important;
     }}
-    div[data-testid="stCheckbox"] label:hover {{
+    [data-testid="stCheckbox"] label:hover {{
         border-color: {t['border_hover']} !important;
     }}
-    div[data-testid="stCheckbox"] label:has(input:checked) > div:first-child {{
+    [data-testid="stCheckbox"] label:has(input:checked) {{
+        border-color: {t['accent']} !important;
+        background: rgba({t['accent_rgb']}, 0.14) !important;
+    }}
+    [data-testid="stCheckbox"] label:has(input:checked) > div:first-child {{
         background-color: {t['accent']} !important;
     }}
 
-    /* === MODERN ROUNDED INPUTS & SELECTS === */
-    .stTextArea textarea {{
+    /* === CLEAN SINGLE-BORDER PILL INPUTS & DROPDOWNS (NO DOUBLE BORDER, NO TRUNCATION) === */
+    [data-testid="stTextInput"] [data-baseweb="input"] {{
         background-color: {t['surface_alt']} !important;
-        color: {t['text']} !important;
-        border: 1px solid {t['border']} !important;
-        border-radius: 18px !important;
-        font-size: 0.95rem !important;
-        line-height: 1.6 !important;
-        padding: 0.9rem 1.05rem !important;
-        transition: border-color 0.16s ease, box-shadow 0.16s ease;
-    }}
-    .stTextInput input {{
-        background-color: {t['surface_alt']} !important;
-        color: {t['text']} !important;
         border: 1px solid {t['border']} !important;
         border-radius: 999px !important;
-        padding: 0.52rem 1rem !important;
-        font-size: 0.92rem !important;
+        padding: 0.08rem 0.35rem !important;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14) !important;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
     }}
+    [data-testid="stTextInput"] [data-baseweb="input"]:focus-within {{
+        border-color: {t['accent']} !important;
+        box-shadow: 0 0 0 2px rgba({t['accent_rgb']}, 0.24) !important;
+    }}
+    [data-testid="stTextInput"] [data-baseweb="base-input"],
+    [data-testid="stTextInput"] input {{
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: {t['text']} !important;
+        font-size: 0.9rem !important;
+    }}
+
+    [data-testid="stTextArea"] [data-baseweb="textarea"] {{
+        background-color: {t['surface_alt']} !important;
+        border: 1px solid {t['border']} !important;
+        border-radius: 18px !important;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16) !important;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+    }}
+    [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within {{
+        border-color: {t['accent']} !important;
+        box-shadow: 0 0 0 2px rgba({t['accent_rgb']}, 0.24) !important;
+    }}
+    [data-testid="stTextArea"] [data-baseweb="base-input"],
+    [data-testid="stTextArea"] textarea {{
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: {t['text']} !important;
+        font-size: 0.94rem !important;
+        line-height: 1.6 !important;
+        padding: 0.75rem 0.95rem !important;
+    }}
+
     .stTextArea textarea::placeholder, .stTextInput input::placeholder {{
         color: {t['muted']} !important;
         opacity: 0.85;
     }}
-    .stTextArea textarea:focus, .stTextInput input:focus {{
-        border-color: {t['accent']} !important;
-        box-shadow: 0 0 0 2px rgba({t['accent_rgb']}, 0.24) !important;
-    }}
+
+    /* Selectbox pill + multi-line non-truncating dropdown items */
     div[data-baseweb="select"] > div {{
         background-color: {t['surface_alt']} !important;
         color: {t['text']} !important;
-        border-color: {t['border']} !important;
+        border: 1px solid {t['border']} !important;
         border-radius: 999px !important;
-        padding-left: 0.45rem !important;
+        padding-left: 0.55rem !important;
+        min-height: 2.45rem !important;
+        font-size: 0.88rem !important;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+    }}
+    div[data-baseweb="select"] > div:hover {{
+        border-color: {t['border_hover']} !important;
     }}
     div[data-baseweb="popover"] > div {{
         background-color: {t['surface_solid']} !important;
         border: 1px solid {t['border']} !important;
-        border-radius: 20px !important;
-        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.40) !important;
+    }}
+    ul[role="listbox"] {{
+        padding: 4px !important;
+    }}
+    ul[role="listbox"] li[role="option"] {{
+        white-space: normal !important;
+        word-break: break-word !important;
+        height: auto !important;
+        min-height: 36px !important;
+        line-height: 1.35 !important;
+        padding: 7px 12px !important;
+        border-radius: 10px !important;
+        font-size: 0.87rem !important;
+        color: {t['text']} !important;
+    }}
+    ul[role="listbox"] li[role="option"]:hover {{
+        background: rgba({t['accent_rgb']}, 0.14) !important;
     }}
 
-    /* === FULL-PILL PRIMARY & SECONDARY BUTTONS === */
-    .stButton > button[kind="primary"] {{
-        background: linear-gradient(90deg, {t['accent']} 0%, #3B82F6 48%, {t['accent_2']} 100%) !important;
+    /* === UPGRADED BUTTON SYSTEM (TRUE 999PX PILLS + GLASS SHEEN + TACTILE PRESS) === */
+    button[data-testid="stBaseButton-primary"],
+    .stButton button[kind="primary"] {{
+        background: linear-gradient(95deg, {t['accent']} 0%, #3B82F6 48%, {t['accent_2']} 100%) !important;
         color: #FFFFFF !important;
-        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
         border-radius: 999px !important;
         font-weight: 700 !important;
         font-size: 0.92rem !important;
-        min-height: 2.8rem;
-        box-shadow: 0 0 24px rgba({t['accent_rgb']}, 0.36), 0 8px 18px rgba(0, 0, 0, 0.24);
-        transition: transform 0.15s ease, box-shadow 0.16s ease, filter 0.15s ease;
+        letter-spacing: 0.01em !important;
+        min-height: 2.85rem !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+        box-shadow: 0 0 26px rgba({t['accent_rgb']}, 0.42), 0 8px 20px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+        transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.14s ease !important;
     }}
-    .stButton > button[kind="primary"]:hover {{
-        transform: translateY(-1.5px);
-        filter: brightness(1.06);
-        box-shadow: 0 0 32px rgba({t['accent_rgb']}, 0.54), 0 10px 22px rgba(0, 0, 0, 0.28);
+    button[data-testid="stBaseButton-primary"]:hover,
+    .stButton button[kind="primary"]:hover {{
+        transform: translateY(-2px) !important;
+        filter: brightness(1.07) !important;
+        box-shadow: 0 0 34px rgba({t['accent_rgb']}, 0.62), 0 12px 26px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+    }}
+    button[data-testid="stBaseButton-primary"]:active,
+    .stButton button[kind="primary"]:active {{
+        transform: translateY(0px) scale(0.985) !important;
     }}
 
-    .stButton > button[kind="secondary"],
-    .stDownloadButton > button,
-    [data-testid="stPopover"] > button {{
-        background: {t['surface']} !important;
+    /* ALL Secondary, Download & Popover Trigger Buttons (Descendant selector fixes stPopover!) */
+    button[data-testid="stBaseButton-secondary"],
+    .stButton button[kind="secondary"],
+    [data-testid="stDownloadButton"] button,
+    [data-testid="stPopover"] button {{
+        background: {t['btn_bg']} !important;
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
         color: {t['text']} !important;
         border: 1px solid {t['border']} !important;
         border-radius: 999px !important;
         font-weight: 600 !important;
-        font-size: 0.83rem !important;
-        padding: 0.42rem 0.85rem !important;
-        transition: all 0.15s ease !important;
+        font-size: 0.84rem !important;
+        min-height: 2.55rem !important;
+        padding: 0.4rem 0.95rem !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }}
-    .stButton > button[kind="secondary"]:hover,
-    .stDownloadButton > button:hover,
-    [data-testid="stPopover"] > button:hover {{
+    button[data-testid="stBaseButton-secondary"]:hover,
+    .stButton button[kind="secondary"]:hover,
+    [data-testid="stDownloadButton"] button:hover,
+    [data-testid="stPopover"] button:hover {{
+        background: {t['btn_hover']} !important;
         border-color: {t['accent']} !important;
         color: {t['accent']} !important;
-        box-shadow: 0 0 14px rgba({t['accent_rgb']}, 0.24) !important;
-        transform: translateY(-1px);
+        box-shadow: 0 0 18px rgba({t['accent_rgb']}, 0.28), 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        transform: translateY(-1.5px) !important;
+    }}
+    button[data-testid="stBaseButton-secondary"]:active,
+    .stButton button[kind="secondary"]:active,
+    [data-testid="stDownloadButton"] button:active,
+    [data-testid="stPopover"] button:active {{
+        transform: translateY(0px) scale(0.985) !important;
     }}
 
     /* === PILL TABS & PROGRESS === */
@@ -1713,7 +1795,7 @@ st.markdown(
         border: none !important;
     }}
     .stTabs [aria-selected="true"] {{
-        background: linear-gradient(135deg, rgba({t['accent_rgb']}, 0.22), rgba({t['accent2_rgb']}, 0.22)) !important;
+        background: linear-gradient(135deg, rgba({t['accent_rgb']}, 0.24), rgba({t['accent2_rgb']}, 0.24)) !important;
         color: {t['text']} !important;
         border: 1px solid {t['accent']} !important;
     }}
@@ -1810,7 +1892,6 @@ inject_interactive_atmosphere(t, enable_constellation=use_constellation, enable_
 # 9. ORBITAL TOP BAR + CIRCULAR MASTERY RING + PILL DOCK
 # =========================================================
 mod: StudyModule | None = st.session_state.module
-short_level = academic_level.split("(")[0].strip()
 
 stages = [
     ("Module Forged", mod is not None),
@@ -1826,13 +1907,13 @@ with nav_brand:
     active_topic_hint = f" · {mod.title[:26]}" if mod else ""
     st.markdown(
         f"<div class='brand-mark'><span class='diamond'>◈</span> JADU <span class='os'>OS</span></div>"
-        f"<div class='brand-meta'>{html.escape(short_level)} · {html.escape(subject_label)}{html.escape(active_topic_hint)}</div>",
+        f"<div class='brand-meta'>{html.escape(level_key)} · {html.escape(subject_label)}{html.escape(active_topic_hint)}</div>",
         unsafe_allow_html=True,
     )
 
 with nav_ring:
     ring_svg = svg_circular_ring(mastery_pct, t["accent"], t["accent_2"], t["border"], size=36, stroke=3.2)
-    r_c1, r_c2 = st.columns([0.55, 1.15], vertical_alignment="center")
+    r_c1, r_c2 = st.columns([0.52, 1.18], vertical_alignment="center")
     with r_c1:
         st.markdown(f"<div style='display:flex;justify-content:flex-end;'>{ring_svg}</div>", unsafe_allow_html=True)
     with r_c2:
@@ -1983,7 +2064,7 @@ if st.session_state.workspace == "Forge":
             with tb3:
                 forge_clicked = st.button("Forge Study Module", icon=":material/bolt:", type="primary", use_container_width=True)
 
-        # Compact Pill Sample Bar (Zero Truncation)
+        # Compact Pill Sample Bar
         st.markdown(
             f"<div style='text-align:center;font-size:0.78rem;color:{t['muted']};margin:0.85rem 0 0.5rem 0;'>Try a higher-ed sample</div>",
             unsafe_allow_html=True,
@@ -2234,7 +2315,7 @@ elif st.session_state.workspace == "Recall":
 # =========================================================
 elif st.session_state.workspace == "Feynman":
     st.markdown("### Feynman Defense Lab")
-    st.caption(f"Teach a concept back in your own words (text or voice). Jadu evaluates rigor at the **{short_level}** standard.")
+    st.caption(f"Teach a concept back in your own words (text or voice). Jadu evaluates rigor at the **{level_key}** standard.")
 
     concept_options = [c.heading for c in mod.concepts] if mod else ["Custom Topic"]
     if mod:
@@ -2358,15 +2439,15 @@ elif st.session_state.workspace == "Arena":
             scheme_name = st.selectbox(
                 "Scoring Rubric",
                 [
-                    "University / Licensing Standard (+1 / 0)",
-                    "Competitive Negative (+4 / -1 — GATE / JEE / NEET)",
+                    "University / Licensing (+1 / 0)",
+                    "Competitive Negative (+4 / -1)",
                     "Partial Penalty (+1 / -0.25)",
                     "Strict Penalty (+4 / -2)",
                 ],
             )
             scheme_map = {
-                "University / Licensing Standard (+1 / 0)": (1.0, 0.0),
-                "Competitive Negative (+4 / -1 — GATE / JEE / NEET)": (4.0, -1.0),
+                "University / Licensing (+1 / 0)": (1.0, 0.0),
+                "Competitive Negative (+4 / -1)": (4.0, -1.0),
                 "Partial Penalty (+1 / -0.25)": (1.0, -0.25),
                 "Strict Penalty (+4 / -2)": (4.0, -2.0),
             }
