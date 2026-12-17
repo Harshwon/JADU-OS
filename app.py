@@ -4,14 +4,17 @@ import html
 import io
 import json
 import os
+import re
 import time
 import wave
+from typing import TypeVar
+
 import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
-from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
+from pydantic import BaseModel, Field
 
 st.set_page_config(
     page_title="JADU OS • Universal Learning Studio",
@@ -19,6 +22,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+T = TypeVar("T", bound=BaseModel)
 
 
 # =========================================================
@@ -29,10 +34,12 @@ class MindNode(BaseModel):
     label: str = Field(description="Concise node title (2-5 words).")
     category: str = Field(description="One of: core, principle, concept, pitfall")
 
+
 class MindEdge(BaseModel):
     source: str
     target: str
     relation: str = Field(description="Short 1-3 word relationship label.")
+
 
 class VisualChart(BaseModel):
     chart_type: str = Field(description="'line' for continuous curves, or 'bar' for comparative data.")
@@ -43,11 +50,13 @@ class VisualChart(BaseModel):
     y_values: list[float]
     highlight_note: str
 
+
 class CorePrinciple(BaseModel):
     name: str
     latex: str = Field(description="Pure LaTeX without outer $ or $$ if mathematical; '' if non-mathematical.")
     core_statement: str
     scope_and_limits: str
+
 
 class DeepConcept(BaseModel):
     heading: str
@@ -55,10 +64,12 @@ class DeepConcept(BaseModel):
     real_world_or_research_link: str
     critical_pitfall: str
 
+
 class FlashcardItem(BaseModel):
     front: str
     back: str
     tag: str
+
 
 class ExamQuestion(BaseModel):
     question: str
@@ -67,6 +78,7 @@ class ExamQuestion(BaseModel):
     difficulty: str = Field(description="One of: Foundational, Intermediate, Advanced")
     subtopic: str
     solution: str
+
 
 class StudyModule(BaseModel):
     title: str
@@ -81,6 +93,7 @@ class StudyModule(BaseModel):
     flashcards: list[FlashcardItem]
     exam_questions: list[ExamQuestion]
 
+
 class FeynmanEvaluation(BaseModel):
     accuracy_score: int
     clarity_score: int
@@ -92,20 +105,24 @@ class FeynmanEvaluation(BaseModel):
     examiner_deductions: str
     ideal_explanation: str
 
+
 class RecoveryDrill(BaseModel):
     focus_summary: str
     questions: list[ExamQuestion]
 
-# New dynamic practice schemas for non-repeating retakes & fresh material
+
 class ExamSetBatch(BaseModel):
     set_focus: str = Field(description="Short note summarizing the fresh angles tested in this test set.")
     questions: list[ExamQuestion]
 
+
 class FlashcardBatch(BaseModel):
     flashcards: list[FlashcardItem]
 
+
 class ConceptBatch(BaseModel):
     concepts: list[DeepConcept]
+
 
 class DefenseChallenge(BaseModel):
     prompt_title: str = Field(description="Short 4-8 word title for this oral/written defense challenge.")
@@ -238,8 +255,63 @@ WORKSPACE_META = {
 
 
 # =========================================================
-# 3. RESILIENT FREE-TIER API, MASTERY & EXPORT HELPERS
+# 3. ESCAPING, SANITIZATION & RESILIENT GEMINI HELPERS
 # =========================================================
+def esc(text: str | None) -> str:
+    """Safely escape any dynamic string before interpolating into raw HTML."""
+    return html.escape(str(text or ""), quote=True)
+
+
+def dot_esc(text: str | None) -> str:
+    """Escape Graphviz DOT string literals safely."""
+    return (
+        str(text or "")
+        .replace("\\", "\\\\")
+        .replace('"', "'")
+        .replace("\r", " ")
+        .replace("\n", " ")
+        .strip()
+    )
+
+
+def clean_latex(expr: str | None) -> str:
+    s = (expr or "").strip()
+    if s.startswith("$$") and s.endswith("$$"):
+        return s[2:-2].strip()
+    if s.startswith("$") and s.endswith("$"):
+        return s[1:-1].strip()
+    return s
+
+
+def sanitize_exam_questions(questions: list[ExamQuestion]) -> list[ExamQuestion]:
+    """Guarantees every MCQ has 2-4 clean options, valid index, and valid difficulty."""
+    valid_diffs = {"foundational": "Foundational", "intermediate": "Intermediate", "advanced": "Advanced"}
+    cleaned: list[ExamQuestion] = []
+    for q in questions or []:
+        opts = [str(o).strip() for o in (q.options or []) if str(o).strip()][:4]
+        if len(opts) < 2:
+            continue
+        idx = max(0, min(int(q.correct_index), len(opts) - 1))
+        diff = valid_diffs.get((q.difficulty or "").strip().lower(), "Intermediate")
+        cleaned.append(
+            ExamQuestion(
+                question=(q.question or "Untitled question").strip(),
+                options=opts,
+                correct_index=idx,
+                difficulty=diff,
+                subtopic=(q.subtopic or "Core Concept").strip(),
+                solution=(q.solution or "Review the core principle in Atlas.").strip(),
+            )
+        )
+    return cleaned
+
+
+def sanitize_module(module: StudyModule) -> StudyModule:
+    module.exam_questions = sanitize_exam_questions(module.exam_questions)
+    module.estimated_read_mins = max(1, int(module.estimated_read_mins or 5))
+    return module
+
+
 def resolve_api_key() -> str:
     for name in ("GEMINI_KEY", "GEMINI_API_KEY"):
         try:
@@ -249,22 +321,27 @@ def resolve_api_key() -> str:
             pass
     return os.getenv("GEMINI_API_KEY", "")
 
+
 @st.cache_resource
 def get_client(api_key: str) -> genai.Client:
     return genai.Client(api_key=api_key)
 
+
 @st.cache_resource
 def get_beta_client(api_key: str) -> genai.Client:
     return genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
+
 
 def get_fallback_chain(selected_option: str) -> list[str]:
     if selected_option == "Auto (Smart Free Tier)":
         return list(FREE_TIER_MODELS)
     return [selected_option] + [m for m in FREE_TIER_MODELS if m != selected_option]
 
+
 def is_transient_error(err: Exception) -> bool:
     up = str(err).upper()
     return any(k in up for k in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "OVERLOADED", "DEADLINE_EXCEEDED"))
+
 
 def friendly_error_message(err: Exception) -> str:
     msg = str(err)
@@ -275,7 +352,10 @@ def friendly_error_message(err: Exception) -> str:
         return "All Free-Tier Gemini endpoints are temporarily busy. Wait 30–60 seconds and try again."
     if "429" in up or "RESOURCE_EXHAUSTED" in up:
         return "Free-Tier rate limit reached. Pause ~30 seconds or turn off Web Grounding and retry."
+    if "EMPTY OR SAFETY-FILTERED" in up:
+        return "Gemini returned an empty or filtered structured response. Try rephrasing or switching Reasoning Depth."
     return f"Request error: {msg[:260]}"
+
 
 def build_gen_config(depth: str | None = None, schema=None, use_search: bool = False):
     kw = {}
@@ -288,8 +368,26 @@ def build_gen_config(depth: str | None = None, schema=None, use_search: bool = F
         kw["tools"] = [types.Tool(google_search=types.GoogleSearch())]
     return types.GenerateContentConfig(**kw) if kw else None
 
-def generate_resilient(client: genai.Client, selected_model: str, contents, depth=None, schema=None, use_search=False, status_logger=None):
-    """Calls Gemini Free-Tier models with retry and automatic multi-model failover."""
+
+def parse_structured(resp, schema_cls: type[T]) -> T:
+    """Safely extracts and validates a Pydantic model even when resp.parsed or resp.text is quirky."""
+    parsed = getattr(resp, "parsed", None)
+    if parsed is not None:
+        return parsed if isinstance(parsed, schema_cls) else schema_cls.model_validate(parsed)
+
+    raw_text = (getattr(resp, "text", None) or "").strip()
+    if not raw_text:
+        raise ValueError("Model returned an empty or safety-filtered response.")
+
+    if raw_text.startswith("```"):
+        raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text, flags=re.IGNORECASE)
+        raw_text = re.sub(r"\s*```$", "", raw_text)
+
+    return schema_cls.model_validate_json(raw_text)
+
+
+def generate_resilient(client: genai.Client, selected_model: str, contents, depth=None, use_search: bool = False, status_logger=None):
+    """Calls Gemini Free-Tier models for free-form text with retry and multi-model failover."""
     chain = get_fallback_chain(selected_model)
     last_err = None
     for idx, m_id in enumerate(chain):
@@ -298,7 +396,7 @@ def generate_resilient(client: genai.Client, selected_model: str, contents, dept
                 if status_logger and attempt == 0:
                     status_logger(f"Synthesizing with `{m_id}`...")
                 resp = client.models.generate_content(
-                    model=m_id, contents=contents, config=build_gen_config(depth, schema, use_search)
+                    model=m_id, contents=contents, config=build_gen_config(depth, None, use_search)
                 )
                 st.session_state.last_used_model = m_id
                 return resp, m_id
@@ -311,6 +409,34 @@ def generate_resilient(client: genai.Client, selected_model: str, contents, dept
                 elif idx + 1 < len(chain) and status_logger:
                     status_logger(f"`{m_id}` busy — switching to `{chain[idx + 1]}`...")
     raise last_err if last_err else RuntimeError("Free-Tier synthesis failed.")
+
+
+def generate_structured(client: genai.Client, selected_model: str, contents, schema: type[T], depth=None, status_logger=None) -> tuple[T, str]:
+    """Calls Gemini Free-Tier models and validates Pydantic output inside the failover loop."""
+    chain = get_fallback_chain(selected_model)
+    last_err = None
+    for idx, m_id in enumerate(chain):
+        for attempt in range(2):
+            try:
+                if status_logger and attempt == 0:
+                    status_logger(f"Synthesizing structured output with `{m_id}`...")
+                resp = client.models.generate_content(
+                    model=m_id, contents=contents, config=build_gen_config(depth, schema, False)
+                )
+                parsed = parse_structured(resp, schema)
+                st.session_state.last_used_model = m_id
+                return parsed, m_id
+            except Exception as exc:
+                last_err = exc
+                retryable = is_transient_error(exc) or isinstance(exc, (ValueError, json.JSONDecodeError))
+                if not retryable:
+                    raise
+                if attempt == 0:
+                    time.sleep(1.0)
+                elif idx + 1 < len(chain) and status_logger:
+                    status_logger(f"`{m_id}` returned an incomplete/busy response — switching to `{chain[idx + 1]}`...")
+    raise last_err if last_err else RuntimeError("Structured Free-Tier synthesis failed.")
+
 
 def stream_resilient(client: genai.Client, selected_model: str, contents, depth: str = "LOW"):
     """Streams from Free-Tier models, seamlessly failing over before the first token if busy."""
@@ -334,6 +460,7 @@ def stream_resilient(client: genai.Client, selected_model: str, contents, depth:
                 raise
             time.sleep(0.8)
     raise last_err if last_err else RuntimeError("All Free-Tier endpoints are currently busy.")
+
 
 def compute_mastery_report() -> dict:
     """Weighted 100-point performance mastery across all study pillars."""
@@ -403,13 +530,6 @@ def compute_mastery_report() -> dict:
         ],
     }
 
-def clean_latex(expr: str) -> str:
-    s = (expr or "").strip()
-    if s.startswith("$$") and s.endswith("$$"):
-        return s[2:-2].strip()
-    if s.startswith("$") and s.endswith("$"):
-        return s[1:-1].strip()
-    return s
 
 def svg_circular_ring(pct: int, accent: str, accent2: str, track: str, size: int = 38, stroke: float = 3.5) -> str:
     r = (size - stroke) / 2
@@ -426,6 +546,7 @@ def svg_circular_ring(pct: int, accent: str, accent2: str, track: str, size: int
         f'stroke-width="{stroke}" stroke-linecap="round" stroke-dasharray="{circ:.2f}" stroke-dashoffset="{offset:.2f}" '
         f'style="transition:stroke-dashoffset 0.5s ease;"/></svg>'
     )
+
 
 def build_graphviz_dot(module: StudyModule, t: dict) -> str:
     pal = {
@@ -444,16 +565,17 @@ def build_graphviz_dot(module: StudyModule, t: dict) -> str:
     for n in module.mind_nodes:
         nid = "".join(ch for ch in n.id if ch.isalnum() or ch == "_") or f"N{len(valid)}"
         valid.add(nid)
-        lbl = n.label.replace('"', "'").replace("\n", " ")
+        lbl = dot_esc(n.label)
         fill, fcol = pal.get(n.category.lower(), (t["surface_solid"], t["dot_font"]))
         lines.append(f'  {nid} [label="{lbl}", fillcolor="{fill}", fontcolor="{fcol}"];')
     for e in module.mind_edges:
         s = "".join(ch for ch in e.source if ch.isalnum() or ch == "_")
         d = "".join(ch for ch in e.target if ch.isalnum() or ch == "_")
         if s in valid and d in valid:
-            lines.append(f'  {s} -> {d} [label="{e.relation.replace(chr(34), chr(39))}"];')
+            lines.append(f'  {s} -> {d} [label="{dot_esc(e.relation)}"];')
     lines.append("}")
     return "\n".join(lines)
+
 
 def build_anki_csv(cards: list[FlashcardItem]) -> str:
     buf = io.StringIO()
@@ -463,8 +585,15 @@ def build_anki_csv(cards: list[FlashcardItem]) -> str:
         w.writerow([c.front, c.back, c.tag.replace(" ", "_")])
     return buf.getvalue()
 
+
 def build_markdown_export(module: StudyModule, level: str, subject: str, goal: str) -> str:
-    out = [f"# {module.title}", f"**Level:** {level} | **Subject:** {subject} | **Goal:** {goal}\n", f"## Brief\n{module.executive_brief}\n", "## Prerequisites\n" + ", ".join(module.prerequisites) + "\n", "## Core Principles"]
+    out = [
+        f"# {module.title}",
+        f"**Level:** {level} | **Subject:** {subject} | **Goal:** {goal}\n",
+        f"## Brief\n{module.executive_brief}\n",
+        "## Prerequisites\n" + ", ".join(module.prerequisites) + "\n",
+        "## Core Principles",
+    ]
     for p in module.core_principles:
         out.append(f"### {p.name}")
         if p.latex.strip():
@@ -478,12 +607,12 @@ def build_markdown_export(module: StudyModule, level: str, subject: str, goal: s
         out.append(f"{i}. **[{fc.tag}] Q:** {fc.front}  \n   **A:** {fc.back}")
     return "\n".join(out)
 
+
 def build_printable_html(module: StudyModule, level: str, subject: str, goal: str) -> str:
-    esc = html.escape
     prereq = " • ".join(esc(p) for p in module.prerequisites) or "None"
     p_html = "".join(
         f'<div class="card"><div class="label">{esc(p.name)}</div>'
-        + (f'<div class="eq">$${clean_latex(p.latex)}$$</div>' if p.latex.strip() else "")
+        + (f'<div class="eq">$${esc(clean_latex(p.latex))}$$</div>' if p.latex.strip() else "")
         + f'<div class="meta"><b>Rule:</b> {esc(p.core_statement)}<br/><b>Limits:</b> {esc(p.scope_and_limits)}</div></div>'
         for p in module.core_principles
     )
@@ -494,15 +623,16 @@ def build_printable_html(module: StudyModule, level: str, subject: str, goal: st
         for c in module.concepts
     )
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"/><title>{esc(module.title)} - JADU OS</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{{delimiters:[{{left:'$$',right:'$$',display:true}},{{left:'$',right:'$',display:false}}]}});"></script>
+<link rel="stylesheet" href="[https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css)">
+<script defer src="[https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js)"></script>
+<script defer src="[https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js)" onload="renderMathInElement(document.body,{{delimiters:[{{left:'$$',right:'$$',display:true}},{{left:'$',right:'$',display:false}}]}});"></script>
 <style>body{{font-family:system-ui,sans-serif;color:#111;max-width:920px;margin:28px auto;padding:0 20px;line-height:1.5}}.head{{border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end}}h1{{margin:0;font-size:24px}}h2{{margin-top:22px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #ccc;padding-bottom:4px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}}.card{{border:1px solid #d4d4d8;border-radius:12px;padding:12px 14px;break-inside:avoid}}.label{{font-weight:700;margin-bottom:6px}}.eq{{margin:8px 0;text-align:center}}.meta{{font-size:13px;color:#3f3f46}}.trap{{margin-top:6px;font-size:13px;background:#fef3c7;padding:6px 8px;border-left:3px solid #d97706;border-radius:6px}}@media print{{body{{margin:0;max-width:100%}}button{{display:none}}}}</style>
 </head><body><div class="head"><div><h1>{esc(module.title)}</h1><div class="meta">{esc(level)} • {esc(subject)} • {esc(goal)}</div></div>
 <button onclick="window.print()" style="padding:6px 14px;border-radius:999px;cursor:pointer;">Print / Save PDF</button></div>
 <p>{esc(module.executive_brief)}</p><div class="meta"><b>Prerequisites:</b> {prereq}</div>
 <h2>Core Formulas, Theorems & Frameworks</h2><div class="grid">{p_html}</div>
 <h2>Conceptual Architecture</h2><div class="grid">{c_html}</div></body></html>"""
+
 
 def ensure_wav_bytes(audio_bytes: bytes, sample_rate: int = 24000) -> bytes:
     if audio_bytes[:4] == b"RIFF":
@@ -515,7 +645,10 @@ def ensure_wav_bytes(audio_bytes: bytes, sample_rate: int = 24000) -> bytes:
         wf.writeframes(audio_bytes)
     return buf.getvalue()
 
+
 def synthesize_gemini_tts(api_key: str, transcript: str, voice_name: str, style_note: str) -> bytes:
+    if not transcript.strip():
+        raise ValueError("Audio transcript is empty.")
     beta_client = get_beta_client(api_key)
     try:
         inter = beta_client.interactions.create(
@@ -536,7 +669,8 @@ def synthesize_gemini_tts(api_key: str, transcript: str, voice_name: str, style_
     except Exception:
         pass
     resp = beta_client.models.generate_content(
-        model="gemini-3.8-flash-lite-tts", contents=transcript,
+        model="gemini-3.8-flash-lite-tts",
+        contents=transcript,
         config=types.GenerateContentConfig(
             response_modalities=["AUDIO"],
             speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice_name))),
@@ -549,9 +683,10 @@ def synthesize_gemini_tts(api_key: str, transcript: str, voice_name: str, style_
                 return ensure_wav_bytes(base64.b64decode(inline.data) if isinstance(inline.data, str) else inline.data)
     raise RuntimeError("No audio data returned.")
 
+
 def export_vault_json(level: str, discipline: str, course: str, goal: str) -> str:
     return json.dumps({
-        "jadu_version": "4.8",
+        "jadu_version": "4.9",
         "profile": {"academic_level": level, "discipline": discipline, "course_focus": course, "assessment_goal": goal},
         "module": st.session_state.module.model_dump() if st.session_state.module else None,
         "mistake_vault": st.session_state.mistake_vault,
@@ -574,16 +709,25 @@ def export_vault_json(level: str, discipline: str, course: str, goal: str) -> st
 
 
 # =========================================================
-# 4. GPU CURSOR, CONSTELLATION & LIVE CLOCK DAEMON
+# 4. SANDBOX-SAFE ATMOSPHERE, CLOCKS & CLIENT WIDGETS
 # =========================================================
+SAFE_STORAGE_JS = """const S=(()=>{const m={};const fb={getItem:k=>Object.prototype.hasOwnProperty.call(m,k)?m[k]:null,setItem:(k,v)=>{m[k]=String(v);}};
+for(const fn of [()=>window.parent.localStorage,()=>window.localStorage]){try{const s=fn();s.setItem('__jadu_t__','1');s.removeItem('__jadu_t__');return s;}catch(e){}}
+return fb;})();"""
+
+
 def inject_interactive_atmosphere(t: dict, enable_constellation: bool, enable_cursor: bool):
-    """Mounts cursor aura, constellation canvas & focus clock daemon; cleanly re-binds on theme switch."""
+    """Mounts cursor aura, persistent constellation canvas & focus clock sync when same-origin; degrades cleanly in strict sandboxes."""
     cfg_json = json.dumps({
         "rgb1": t["accent_rgb"], "rgb2": t["accent2_rgb"], "isDark": t["mode"] == "dark",
         "constellation": enable_constellation, "cursor": enable_cursor,
     })
-    js = """<script>(function(){try{
-const doc=window.parent.document,win=window.parent,CFG=__CFG__;
+    js = """<script>(function(){
+let doc=null,win=null;
+try{if(window.parent&&window.parent.document&&window.parent.document.body){doc=window.parent.document;win=window.parent;}}catch(e){return;}
+if(!doc||!win)return;
+try{
+const CFG=__CFG__;
 win.__JADU_FX_CFG__=CFG;
 if(win.__JADU_FX_RAF__){win.cancelAnimationFrame(win.__JADU_FX_RAF__);win.__JADU_FX_RAF__=null;}
 if(win.__JADU_CLOCK_IV__){win.clearInterval(win.__JADU_CLOCK_IV__);win.__JADU_CLOCK_IV__=null;}
@@ -620,7 +764,7 @@ doc.querySelectorAll('[data-testid="stPopover"] button p').forEach(p=>{
   if(tx.includes('Focus ·')||tx.includes('Break ·')||tx.includes('Stopwatch ·')){if(p.textContent!==lbl)p.textContent=lbl;}
 });
 if(st.running)doc.title=f+' • JADU OS';
-else if(/^\d{2}:\d{2} • JADU OS$/.test(doc.title))doc.title='JADU OS • Universal Learning Studio';
+else if(/^\\d{2}:\\d{2} • JADU OS$/.test(doc.title))doc.title='JADU OS • Universal Learning Studio';
 }catch(e){}}
 syncClock();win.__JADU_CLOCK_IV__=win.setInterval(syncClock,500);
 
@@ -666,14 +810,17 @@ doc.addEventListener('pointerup',L.up,{passive:true});
 win.__JADU_LISTENERS__=L;
 paint();
 
-const ctx=canvas.getContext('2d');let w=0,h=0;const nodes=[],N=38,LD=165,LSQ=LD*LD,CD=195,CSQ=CD*CD;
+const ctx=canvas.getContext('2d');let w=0,h=0;const N=38,LD=165,LSQ=LD*LD,CD=195,CSQ=CD*CD;
 function resize(){w=win.innerWidth;h=win.innerHeight;canvas.width=w;canvas.height=h;}
-function seed(){nodes.length=0;for(let i=0;i<N;i++){const p=Math.random();let x=Math.random()*w,y=Math.random()*h;
+function seed(){const arr=[];for(let i=0;i<N;i++){const p=Math.random();let x=Math.random()*w,y=Math.random()*h;
 if(p<0.38){x=w*(0.68+Math.random()*0.32);y=h*(0.04+Math.random()*0.50);}
 else if(p<0.76){x=w*(Math.random()*0.32);y=h*(0.46+Math.random()*0.52);}
-nodes.push({x,y,vx:(Math.random()-0.5)*0.32,vy:(Math.random()-0.5)*0.32,r:1.5+Math.random()*2.1,alt:Math.random()>0.5});}}
-resize();seed();
-const onResize=()=>{resize();seed();};
+arr.push({x,y,vx:(Math.random()-0.5)*0.32,vy:(Math.random()-0.5)*0.32,r:1.5+Math.random()*2.1,alt:Math.random()>0.5});}
+win.__JADU_NODES__=arr;win.__JADU_DIMS__={w,h};return arr;}
+resize();
+const prevDims=win.__JADU_DIMS__||{w:0,h:0};
+let nodes=(Array.isArray(win.__JADU_NODES__)&&win.__JADU_NODES__.length===N&&Math.abs(prevDims.w-w)<120&&Math.abs(prevDims.h-h)<120)?win.__JADU_NODES__:seed();
+const onResize=()=>{resize();nodes=seed();};
 win.addEventListener('resize',onResize);win.__JADU_RESIZE__=onResize;
 
 function frame(){const c=win.__JADU_FX_CFG__||CFG,m=win.__JADU_MOUSE__||{x:-9999,y:-9999,active:false};
@@ -694,9 +841,6 @@ win.__JADU_FX_RAF__=win.requestAnimationFrame(frame);
     components.html(js, height=0, width=0)
 
 
-# =========================================================
-# 5. PERSISTENT CLOCKS & CLIENT WIDGETS
-# =========================================================
 def render_focus_clock_widget(t: dict):
     components.html(f"""<!DOCTYPE html><html><head><style>
 *{{box-sizing:border-box;font-family:'Plus Jakarta Sans',system-ui,sans-serif}}
@@ -731,7 +875,8 @@ body{{margin:0;padding:2px;background:transparent;color:{t['text']};user-select:
 <div class="act"><button class="b1" id="tb" onclick="tog()">Start</button><button class="b2" onclick="rst()">Reset</button></div>
 <div class="st"><span id="st">0 blocks · 0m</span><button class="cb on" id="cb" onclick="tChime()">🔔 Chime</button></div>
 </div><script>
-const K='jadu_focus_clock_v1',C=358.14,S=(()=>{{try{{return window.parent.localStorage}}catch(e){{return localStorage}}}})();
+const K='jadu_focus_clock_v1',C=358.14;
+{SAFE_STORAGE_JS}
 const def=()=>({{mode:'focus',totalSecs:1500,remaining:1500,running:false,endTime:0,startTime:0,sessions:0,totalMins:0,chime:true}});
 const ld=()=>{{try{{const r=S.getItem(K);return r?{{...def(),...JSON.parse(r)}}:def()}}catch(e){{return def()}}}};
 const sv=s=>{{try{{S.setItem(K,JSON.stringify(s))}}catch(e){{}}}};
@@ -756,6 +901,7 @@ const cb=document.getElementById('cb');cb.classList.toggle('on',s.chime!==false)
 draw();setInterval(draw,350);
 </script></body></html>""", height=292)
 
+
 def render_exam_stopwatch(t: dict, exam_id: str = "default"):
     """Persistent Exam Arena clock supporting Stopwatch, 10m, 20m, and 30m countdowns."""
     safe_id = json.dumps(f"jadu_exam_clock_{exam_id[:32]}")
@@ -772,7 +918,8 @@ button.c{{padding:3px 6px;font-size:10px;color:{t['muted']}}}button.c.active{{co
 <span class="tm" id="sw">00:00</span>
 <div class="g"><button class="p" id="sb" onclick="tog()">Start</button><button onclick="rst()">Reset</button></div>
 </div><script>
-const K={safe_id},S=(()=>{{try{{return window.parent.localStorage}}catch(e){{return localStorage}}}})();
+const K={safe_id};
+{SAFE_STORAGE_JS}
 const def=()=>({{mode:'sw',total:0,val:0,running:false,t0:0,tEnd:0}});
 const ld=()=>{{try{{const r=S.getItem(K);return r?{{...def(),...JSON.parse(r)}}:def()}}catch(e){{return def()}}}};
 const sv=s=>{{try{{S.setItem(K,JSON.stringify(s))}}catch(e){{}}}};
@@ -786,13 +933,14 @@ document.getElementById('sb').textContent=s.running?'Pause':'Start';['sw','10','
 draw();setInterval(draw,400);
 </script></body></html>""", height=46)
 
+
 def render_3d_flashcard_deck(cards: list[FlashcardItem], t: dict, deck_id: str = "default"):
     cards_json = json.dumps([c.model_dump() for c in cards]).replace("</", "<\\/")
     safe_key = json.dumps(f"jadu_deck_{deck_id[:36]}")
     components.html(f"""<!DOCTYPE html><html><head>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="[https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css)">
+<script src="[https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js)"></script>
+<script src="[https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js)"></script>
 <style>
 *{{box-sizing:border-box;font-family:'Plus Jakarta Sans',system-ui,sans-serif}}body{{margin:0;padding:4px;background:transparent;color:{t['text']};user-select:none}}
 .top{{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}}
@@ -817,7 +965,8 @@ button.rh{{border-color:{t['danger']};color:{t['danger']}}}button.rg{{border-col
 <div class="ct"><button onclick="prv()">← Prev</button><button class="pr" onclick="flp()">Flip Card</button><button onclick="nxt()">Next →</button>
 <span style="width:8px"></span><button class="rh" onclick="rt('hard')">1 · Again</button><button class="rg" onclick="rt('good')">2 · Good</button><button class="re" onclick="rt('mastered')">3 · Mastered</button></div>
 <script>
-const DK={safe_key},S=(()=>{{try{{return window.parent.localStorage}}catch(e){{return localStorage}}}})();
+const DK={safe_key};
+{SAFE_STORAGE_JS}
 let svd={{}};try{{svd=JSON.parse(S.getItem(DK)||'{{}}')}}catch(e){{}}
 const all={cards_json}.map((c,i)=>({{...c,status:svd[i]||'new'}}));
 let idx=all.map((_,i)=>i),pos=0,fl=false,unm=false;
@@ -844,12 +993,14 @@ window.addEventListener('keydown',e=>{{if(e.code==='Space'){{e.preventDefault();
 window.addEventListener('load',render);render();
 </script></body></html>""", height=430)
 
+
 def render_browser_tts_button(script_text: str, t: dict):
     safe_json = json.dumps(script_text).replace("</", "<\\/")
     components.html(f"""<div style="display:flex;gap:8px;font-family:system-ui,sans-serif;">
 <button onclick="sp()" style="flex:1;padding:10px 16px;border-radius:999px;border:1px solid {t['border']};background:{t['surface_alt_solid']};color:{t['text']};font-weight:600;cursor:pointer;font-size:13px;">Instant Browser Read-Aloud (Zero Quota)</button>
 <button onclick="window.speechSynthesis.cancel()" style="padding:10px 16px;border-radius:999px;border:1px solid {t['border']};background:transparent;color:{t['muted']};cursor:pointer;font-size:13px;">Stop</button>
 </div><script>const txt={safe_json};function sp(){{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.02;window.speechSynthesis.speak(u)}}</script>""", height=52)
+
 
 def render_visual_chart(vc: VisualChart, t: dict):
     n = min(len(vc.x_values), len(vc.y_values))
@@ -869,27 +1020,30 @@ def render_visual_chart(vc: VisualChart, t: dict):
     fig.update_layout(template=t["plot_template"], paper_bgcolor=t["plot_bg"], plot_bgcolor=t["plot_bg"], xaxis_title=vc.x_label, yaxis_title=vc.y_label, hovermode="x unified", height=305, margin=dict(l=20, r=20, t=20, b=35))
     st.plotly_chart(fig, use_container_width=True)
 
+
 def render_empty_state(title: str, subtitle: str):
     _, mid, _ = st.columns([1, 2.2, 1])
     with mid:
         with st.container(border=True):
-            st.markdown(f"<div style='text-align:center;padding:1.2rem 0.5rem;'><h3>{title}</h3><p style='opacity:0.78;'>{subtitle}</p></div>", unsafe_allow_html=True)
+            st.markdown(f"<div style='text-align:center;padding:1.2rem 0.5rem;'><h3>{esc(title)}</h3><p style='opacity:0.78;'>{esc(subtitle)}</p></div>", unsafe_allow_html=True)
             if st.button("Go to Forge Studio", icon=":material/auto_awesome:", type="primary", use_container_width=True):
                 st.session_state._pending_workspace = "Forge"
                 st.rerun()
 
 
 # =========================================================
-# 6. SESSION STATE & SIDEBAR
+# 5. SESSION STATE, SYNC CALLBACKS & SIDEBAR
 # =========================================================
 WORKSPACES = ["Forge", "Atlas", "Recall", "Feynman", "Arena", "Audio", "Lab"]
 INIT_STATE = {
     "theme_name": "Midnight Aurora", "backdrop_mode": "Neural Constellation + Photo", "cursor_aura": True, "custom_bg_url": "",
-    "workspace": "Forge", "workspace_nav": "Forge", "_pending_workspace": None,
+    "workspace": "Forge", "workspace_nav": "Forge", "_pending_workspace": None, "_pending_reset": False,
+    "_pending_source_text": None, "_pending_forge_mode": None, "_pending_clear_lab": False,
     "academic_level": LEVEL_OPTIONS[0], "discipline": DISCIPLINE_OPTIONS[1], "course_focus": "", "assessment_goal": GOAL_OPTIONS[0],
     "q_count": 6, "arena_diff_mix": "Balanced Mix",
     "model_choice": MODEL_SELECTOR_OPTIONS[0], "last_used_model": "Free Tier Auto",
     "module": None, "source_files": [], "source_text": "", "web_context": "",
+    "forge_input_mode": "Notes / Paper Text", "topic_name_draft": "", "extra_focus_draft": "",
     "exam_answers": {}, "exam_submitted": False, "exam_accuracy_pct": 0, "best_exam_accuracy_pct": 0,
     "exam_attempt_num": 1, "exam_set_focus": "", "seen_exam_questions": [],
     "mistake_vault": [], "recovery_drill": None, "recovery_answers": {}, "recovery_submitted": False,
@@ -901,6 +1055,30 @@ INIT_STATE = {
 for k, v in INIT_STATE.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+# Pre-widget pending hooks (prevents StreamlitAPIException on widget keys)
+if st.session_state._pending_reset:
+    kt, kb = st.session_state.theme_name, st.session_state.backdrop_mode
+    for k, v in INIT_STATE.items():
+        st.session_state[k] = v
+    for wk in ("sidebar_q_slider", "arena_q_slider", "forge_source_input", "forge_topic_input", "forge_focus_input", "forge_mode_radio", "lab_prompt_input"):
+        st.session_state.pop(wk, None)
+    st.session_state.theme_name, st.session_state.backdrop_mode = kt, kb
+
+if st.session_state._pending_source_text is not None:
+    txt = st.session_state._pending_source_text
+    st.session_state.source_text = txt
+    st.session_state.forge_source_input = txt
+    st.session_state._pending_source_text = None
+
+if st.session_state._pending_forge_mode is not None:
+    st.session_state.forge_input_mode = st.session_state._pending_forge_mode
+    st.session_state.forge_mode_radio = st.session_state._pending_forge_mode
+    st.session_state._pending_forge_mode = None
+
+if st.session_state._pending_clear_lab:
+    st.session_state.lab_prompt_input = ""
+    st.session_state._pending_clear_lab = False
 
 if st.session_state.academic_level not in LEVEL_OPTIONS:
     st.session_state.academic_level = LEVEL_OPTIONS[0]
@@ -914,6 +1092,16 @@ if st.session_state._pending_workspace:
     st.session_state.workspace = st.session_state._pending_workspace
     st.session_state.workspace_nav = st.session_state._pending_workspace
     st.session_state._pending_workspace = None
+
+
+def sync_q_count(source_key: str):
+    """Keeps sidebar and Arena question-count sliders locked in two-way sync."""
+    val = int(st.session_state[source_key])
+    st.session_state.q_count = val
+    for other in ("sidebar_q_slider", "arena_q_slider"):
+        if other != source_key:
+            st.session_state[other] = val
+
 
 with st.sidebar:
     st.markdown("### ◈ JADU Studio")
@@ -935,8 +1123,16 @@ with st.sidebar:
         st.session_state.assessment_goal = goal_key
         assessment_goal = GOAL_MAP[goal_key]
 
-        q_count = st.slider("Default Exam Questions", 3, 15, int(st.session_state.q_count))
-        st.session_state.q_count = q_count
+        if "sidebar_q_slider" not in st.session_state:
+            st.session_state.sidebar_q_slider = int(st.session_state.q_count)
+        q_count = st.slider(
+            "Default Exam Questions",
+            3,
+            15,
+            key="sidebar_q_slider",
+            on_change=sync_q_count,
+            args=("sidebar_q_slider",),
+        )
 
     with st.expander("Gemini Free-Tier Engine", icon=":material/tune:", expanded=False):
         model_choice = st.selectbox("Model", MODEL_SELECTOR_OPTIONS, index=MODEL_SELECTOR_OPTIONS.index(st.session_state.model_choice))
@@ -955,12 +1151,12 @@ with st.sidebar:
             try:
                 data = json.loads(loaded_vault.getvalue().decode("utf-8"))
                 if data.get("module"):
-                    st.session_state.module = StudyModule.model_validate(data["module"])
+                    st.session_state.module = sanitize_module(StudyModule.model_validate(data["module"]))
                 if data.get("feynman_eval"):
                     st.session_state.feynman_eval = FeynmanEvaluation.model_validate(data["feynman_eval"])
                 st.session_state.mistake_vault = data.get("mistake_vault", [])
                 st.session_state.podcast_script = data.get("podcast_script", "")
-                st.session_state.source_text = data.get("source_text", "")
+                st.session_state._pending_source_text = data.get("source_text", "")
                 st.session_state.seen_exam_questions = data.get("seen_exam_questions", [])
                 prof = data.get("profile", {})
                 if prof.get("academic_level") in LEVEL_OPTIONS:
@@ -989,10 +1185,7 @@ with st.sidebar:
 
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
     if st.button("Reset Workspace", icon=":material/refresh:", use_container_width=True):
-        kt, kb = st.session_state.theme_name, st.session_state.backdrop_mode
-        for k, v in INIT_STATE.items():
-            st.session_state[k] = v
-        st.session_state.theme_name, st.session_state.backdrop_mode = kt, kb
+        st.session_state._pending_reset = True
         st.rerun()
 
 t = THEMES[st.session_state.theme_name]
@@ -1007,10 +1200,10 @@ bg_before_css = (
 
 
 # =========================================================
-# 7. ORBITAL GLASS CSS & ATMOSPHERE MOUNT
+# 6. ORBITAL GLASS CSS & ATMOSPHERE MOUNT
 # =========================================================
 st.markdown(f"""<style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+@import url('[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap)');
 html,body,[class*="css"]{{font-family:'Plus Jakarta Sans',-apple-system,sans-serif!important;color:{t['text']}}}
 code,pre,.mono{{font-family:'JetBrains Mono',monospace!important}}
 @keyframes auroraFlow{{0%{{background-position:0% 50%}}50%{{background-position:100% 50%}}100%{{background-position:0% 50%}}}}
@@ -1118,7 +1311,7 @@ inject_interactive_atmosphere(t, enable_constellation=use_constellation, enable_
 
 
 # =========================================================
-# 8. TOP BAR (MASTERY + LIVE FOCUS CLOCK + THEME) & DOCK
+# 7. TOP BAR (MASTERY + LIVE FOCUS CLOCK + THEME) & DOCK
 # =========================================================
 mod: StudyModule | None = st.session_state.module
 mastery = compute_mastery_report()
@@ -1130,8 +1323,8 @@ with nav_brand:
     hint = f" · {mod.title[:22]}" if mod else ""
     st.markdown(
         f"<div class='brand-mark'><span class='diamond'>◈</span> JADU <span class='os'>OS</span> "
-        f"<span class='free-badge'>{html.escape(st.session_state.last_used_model)}</span></div>"
-        f"<div class='brand-meta'>{html.escape(level_key)} · {html.escape(subject_label)}{html.escape(hint)}</div>",
+        f"<span class='free-badge'>{esc(st.session_state.last_used_model)}</span></div>"
+        f"<div class='brand-meta'>{esc(level_key)} · {esc(subject_label)}{esc(hint)}</div>",
         unsafe_allow_html=True,
     )
 
@@ -1145,14 +1338,14 @@ with nav_ring:
             big_ring = svg_circular_ring(mastery_pct, t["accent"], t["accent_2"], t["border"], size=48, stroke=4.2)
             st.markdown(
                 f"<div style='display:flex;align-items:center;gap:12px;margin-bottom:10px;'>{big_ring}"
-                f"<div><div style='font-size:1.1rem;font-weight:800;'>{mastery['rank']} · {mastery_pct}%</div>"
+                f"<div><div style='font-size:1.1rem;font-weight:800;'>{esc(mastery['rank'])} · {mastery_pct}%</div>"
                 f"<div style='font-size:0.75rem;color:{t['muted']};'>Weighted Performance Mastery</div></div></div>",
                 unsafe_allow_html=True,
             )
             for p_name, pts, max_pts in mastery["pillars"]:
                 p_pct = int((pts / max_pts) * 100) if max_pts else 0
                 st.markdown(
-                    f"<div class='mpr'><div class='mph'><span>{html.escape(p_name)}</span>"
+                    f"<div class='mpr'><div class='mph'><span>{esc(p_name)}</span>"
                     f"<span style='font-family:JetBrains Mono,monospace;color:{t['accent']};'>{pts}/{max_pts}</span></div>"
                     f"<div class='mpt'><div class='mpf' style='width:{p_pct}%;'></div></div></div>",
                     unsafe_allow_html=True,
@@ -1189,6 +1382,7 @@ with nav_theme:
         if custom_url != st.session_state.custom_bg_url:
             st.session_state.custom_bg_url = custom_url
             st.rerun()
+        st.caption("JS constellation & cursor aura run on same-origin hosts; sandboxed embeds use the ambient CSS backdrop.")
 
 st.markdown("<div class='subtle-sep'></div>", unsafe_allow_html=True)
 
@@ -1203,7 +1397,7 @@ else:
 
 
 # =========================================================
-# WORKSPACE 1: FORGE
+# WORKSPACE 1: FORGE (PERSISTENT DRAFTS ACROSS TABS)
 # =========================================================
 if st.session_state.workspace == "Forge":
     st.markdown(
@@ -1214,18 +1408,52 @@ if st.session_state.workspace == "Forge":
     _, center_col, _ = st.columns([0.55, 4.5, 0.55])
     with center_col:
         with st.container(border=True):
+            if "forge_mode_radio" not in st.session_state:
+                st.session_state.forge_mode_radio = st.session_state.forge_input_mode
             mc1, mc2 = st.columns([2.35, 1.05], vertical_alignment="center")
             with mc1:
-                input_mode = st.radio("Mode", ["Notes / Paper Text", "Topic Name Only"], horizontal=True, label_visibility="collapsed")
+                input_mode = st.radio(
+                    "Mode",
+                    ["Notes / Paper Text", "Topic Name Only"],
+                    key="forge_mode_radio",
+                    horizontal=True,
+                    label_visibility="collapsed",
+                )
+                st.session_state.forge_input_mode = input_mode
             with mc2:
                 use_web = st.toggle(":material/public: Web Grounding", value=False)
 
             if input_mode == "Topic Name Only":
-                topic_name = st.text_input("Topic", placeholder="e.g., Electric Charges & Fields, Transformer Attention, Black-Scholes PDE", label_visibility="collapsed")
-                extra_focus = st.text_input("Focus", placeholder="Optional: emphasize proofs, boundary conditions, clinical differentials, or key cases...", label_visibility="collapsed")
+                if "forge_topic_input" not in st.session_state:
+                    st.session_state.forge_topic_input = st.session_state.topic_name_draft
+                if "forge_focus_input" not in st.session_state:
+                    st.session_state.forge_focus_input = st.session_state.extra_focus_draft
+                topic_name = st.text_input(
+                    "Topic",
+                    key="forge_topic_input",
+                    placeholder="e.g., Electric Charges & Fields, Transformer Attention, Black-Scholes PDE",
+                    label_visibility="collapsed",
+                )
+                extra_focus = st.text_input(
+                    "Focus",
+                    key="forge_focus_input",
+                    placeholder="Optional: emphasize proofs, boundary conditions, clinical differentials, or key cases...",
+                    label_visibility="collapsed",
+                )
+                st.session_state.topic_name_draft = topic_name
+                st.session_state.extra_focus_draft = extra_focus
                 raw_text_input = f"Topic: {topic_name}\nFocus: {extra_focus}" if topic_name.strip() else ""
             else:
-                raw_text_input = st.text_area("Source", value=st.session_state.source_text, height=155, label_visibility="collapsed", placeholder="Paste lecture notes, a research abstract, textbook chapter, statute, or derivation here...")
+                if "forge_source_input" not in st.session_state:
+                    st.session_state.forge_source_input = st.session_state.source_text
+                raw_text_input = st.text_area(
+                    "Source",
+                    key="forge_source_input",
+                    height=155,
+                    label_visibility="collapsed",
+                    placeholder="Paste lecture notes, a research abstract, textbook chapter, statute, or derivation here...",
+                )
+                st.session_state.source_text = raw_text_input
 
             prev_files = st.session_state.get("forge_uploader") or []
             prev_voice = st.session_state.get("forge_voice")
@@ -1247,7 +1475,8 @@ if st.session_state.workspace == "Forge":
                     st.session_state.academic_level = p_data["level"]
                     st.session_state.discipline = p_data["discipline"]
                     st.session_state.course_focus = p_data["course"]
-                    st.session_state.source_text = p_data["text"]
+                    st.session_state._pending_forge_mode = "Notes / Paper Text"
+                    st.session_state._pending_source_text = p_data["text"]
                     st.toast(f"Loaded {p_lbl}")
                     st.rerun()
 
@@ -1274,7 +1503,12 @@ if st.session_state.workspace == "Forge":
                         if use_web and raw_text_input.strip():
                             st.write("Running Google Search grounding...")
                             try:
-                                gr, _ = generate_resilient(client, model_choice, f"Summarize verified principles and references at {academic_level} level in {subject_label} for: {raw_text_input[:450]}", use_search=True)
+                                gr, _ = generate_resilient(
+                                    client,
+                                    model_choice,
+                                    f"Summarize verified principles and references at {academic_level} level in {subject_label} for: {raw_text_input[:450]}",
+                                    use_search=True,
+                                )
                                 web_notes = gr.text or ""
                             except Exception:
                                 st.write("Web grounding busy — continuing with core synthesis...")
@@ -1291,8 +1525,10 @@ Analyze all provided text, files, audio, and web context and output a complete S
 INPUT: {raw_text_input or "(Analyze attached files/audio)"}
 WEB CONTEXT: {web_notes[:1800]}""")
 
-                        resp, used_m = generate_resilient(client, model_choice, parts, depth=thinking_depth, schema=StudyModule, status_logger=st.write)
-                        new_mod = resp.parsed or StudyModule.model_validate_json(resp.text)
+                        new_mod, used_m = generate_structured(
+                            client, model_choice, parts, StudyModule, depth=thinking_depth, status_logger=st.write
+                        )
+                        new_mod = sanitize_module(new_mod)
 
                         st.session_state.module = new_mod
                         st.session_state.source_files = stored_files
@@ -1331,7 +1567,7 @@ WEB CONTEXT: {web_notes[:1800]}""")
 
 
 # =========================================================
-# WORKSPACE 2: ATLAS (WITH EXPANDABLE DEEP EDGE CASES)
+# WORKSPACE 2: ATLAS (HTML-SAFE CALLOUTS + EDGE CASES)
 # =========================================================
 elif st.session_state.workspace == "Atlas":
     if not mod:
@@ -1349,11 +1585,11 @@ elif st.session_state.workspace == "Atlas":
             st.download_button("Notes .md", icon=":material/download:", data=build_markdown_export(mod, academic_level, subject_label, assessment_goal), file_name=f"jadu_{sf}_notes.md", mime="text/markdown", use_container_width=True)
 
         if mod.prerequisites:
-            pills = "".join(f"<span class='os-chip'>{html.escape(p)}</span>" for p in mod.prerequisites)
+            pills = "".join(f"<span class='os-chip'>{esc(p)}</span>" for p in mod.prerequisites)
             st.markdown(f"<div class='prereq-bar'><span style='font-size:.74rem;color:{t['muted']};text-transform:uppercase;'>Prerequisites</span> {pills}</div>", unsafe_allow_html=True)
 
         for col, val, lbl in zip(st.columns(4), [f"{mod.estimated_read_mins}m", len(mod.core_principles), len(mod.flashcards), f"{mastery_pct}%"], ["Read Time", "Principles", "Recall Cards", f"Mastery · {mastery['rank']}"]):
-            col.markdown(f"<div class='kpi-card'><div class='kpi-val'>{val}</div><div class='kpi-lbl'>{lbl}</div></div>", unsafe_allow_html=True)
+            col.markdown(f"<div class='kpi-card'><div class='kpi-val'>{esc(val)}</div><div class='kpi-lbl'>{esc(lbl)}</div></div>", unsafe_allow_html=True)
 
         st.markdown("<br>", unsafe_allow_html=True)
         v1, v2 = st.columns([1.15, 1], gap="large")
@@ -1370,7 +1606,7 @@ elif st.session_state.workspace == "Atlas":
             with st.container(border=True):
                 st.markdown(f"#### {mod.visual_chart.title}")
                 render_visual_chart(mod.visual_chart, t)
-                st.markdown(f"<div class='callout-accent'><b>Insight:</b> {mod.visual_chart.highlight_note}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='callout-accent'><b>Insight:</b> {esc(mod.visual_chart.highlight_note)}</div>", unsafe_allow_html=True)
 
         st.markdown("<br>", unsafe_allow_html=True)
         ql = st.text_input("Filter Atlas", placeholder="Search formulas, theorems, or concepts...", label_visibility="collapsed").strip().lower()
@@ -1388,7 +1624,7 @@ elif st.session_state.workspace == "Atlas":
                             with st.expander("Copy LaTeX"):
                                 st.code(clean_latex(pr.latex), language="latex")
                         st.markdown(pr.core_statement)
-                        st.markdown(f"<div class='callout-amber'><b>Scope & Limits:</b> {pr.scope_and_limits}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div class='callout-amber'><b>Scope & Limits:</b> {esc(pr.scope_and_limits)}</div>", unsafe_allow_html=True)
 
         ch_l, ch_r = st.columns([2.6, 1.2], vertical_alignment="center")
         with ch_l:
@@ -1406,8 +1642,7 @@ elif st.session_state.workspace == "Atlas":
                                 f"generate 2 brand-new advanced DeepConcept entries covering subtle edge cases, worked applications, "
                                 f"or non-obvious extensions. Do NOT repeat any of these existing concepts: {existing_heads}."
                             )
-                            resp, um = generate_resilient(get_client(api_key), model_choice, prompt, depth="LOW", schema=ConceptBatch)
-                            batch = resp.parsed or ConceptBatch.model_validate_json(resp.text)
+                            batch, um = generate_structured(get_client(api_key), model_choice, prompt, ConceptBatch, depth="LOW")
                             mod.concepts.extend(batch.concepts)
                             st.toast(f"Added {len(batch.concepts)} fresh edge-case concepts via {um}!")
                             st.rerun()
@@ -1418,8 +1653,8 @@ elif st.session_state.workspace == "Atlas":
             with st.container(border=True):
                 st.markdown(f"#### {idx}. {cp.heading}")
                 st.markdown(cp.summary)
-                st.markdown(f"<div class='callout-accent'><b>Application & Research:</b> {cp.real_world_or_research_link}</div>", unsafe_allow_html=True)
-                st.markdown(f"<div class='callout-amber'><b>Critical Pitfall:</b> {cp.critical_pitfall}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='callout-accent'><b>Application & Research:</b> {esc(cp.real_world_or_research_link)}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='callout-amber'><b>Critical Pitfall:</b> {esc(cp.critical_pitfall)}</div>", unsafe_allow_html=True)
                 st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
                 qa1, qa2, _ = st.columns([1.2, 1.2, 1.6])
                 with qa1:
@@ -1469,9 +1704,8 @@ elif st.session_state.workspace == "Recall":
                             f"for '{mod.title}' ({assessment_goal}). Focus on fresh applications, edge cases, derivations, "
                             f"and tricky distinctions. Do NOT repeat or rephrase any of these existing prompts:\n{existing_fronts}"
                         )
-                        resp, um = generate_resilient(get_client(api_key), model_choice, prompt, depth="LOW", schema=FlashcardBatch)
-                        batch = resp.parsed or FlashcardBatch.model_validate_json(resp.text)
-                        if fresh_deck_btn:
+                        batch, um = generate_structured(get_client(api_key), model_choice, prompt, FlashcardBatch, depth="LOW")
+                        if fresh_deck_btn and batch.flashcards:
                             mod.flashcards = batch.flashcards
                             st.session_state.deck_version += 1
                             st.session_state.recall_mastered_pct = 0
@@ -1529,8 +1763,7 @@ elif st.session_state.workspace == "Feynman":
                             f"({subject_label}, {assessment_goal}). Ask the learner to explain a subtle edge case, paradox, "
                             f"real-world failure mode, or proof step. Avoid repeating:\n{prev_ch or 'None'}"
                         )
-                        resp, um = generate_resilient(get_client(api_key), model_choice, prompt, depth="LOW", schema=DefenseChallenge)
-                        ch = resp.parsed or DefenseChallenge.model_validate_json(resp.text)
+                        ch, um = generate_structured(get_client(api_key), model_choice, prompt, DefenseChallenge, depth="LOW")
                         st.session_state.feynman_challenge = ch.model_dump()
                         st.session_state.seen_feynman_challenges.append(ch.prompt_title)
                         st.session_state.feynman_eval = None
@@ -1546,8 +1779,8 @@ elif st.session_state.workspace == "Feynman":
         active_ch = st.session_state.feynman_challenge
         if active_ch:
             st.markdown(
-                f"<div class='callout-accent'><b>Fresh Challenge — {html.escape(active_ch['prompt_title'])}:</b> "
-                f"{html.escape(active_ch['scenario_prompt'])}</div>",
+                f"<div class='callout-accent'><b>Fresh Challenge — {esc(active_ch['prompt_title'])}:</b> "
+                f"{esc(active_ch['scenario_prompt'])}</div>",
                 unsafe_allow_html=True,
             )
             c_use, c_clr = st.columns([2.5, 0.9], vertical_alignment="center")
@@ -1573,18 +1806,19 @@ elif st.session_state.workspace == "Feynman":
             gbtn = st.button("Evaluate My Mastery", icon=":material/science:", type="primary", use_container_width=True)
 
     if gbtn:
+        target_concept = (sel_c or "").strip()
         if not api_key:
             st.error("API key missing.")
-        elif not sel_c.strip() or (not ftxt.strip() and faud is None):
+        elif not target_concept or (not ftxt.strip() and faud is None):
             st.warning("Specify a concept and provide a written or spoken explanation.")
         else:
             with st.spinner("Evaluating accuracy, clarity, rigor, and completeness..."):
                 try:
                     client = get_client(api_key)
-                    ep = ([types.Part.from_bytes(data=faud.getvalue(), mime_type="audio/wav")] if faud else [])
-                    ep.append(f"Strict {academic_level} {subject_label} examiner ({assessment_goal}). Target: {sel_c}. Explanation: {ftxt or '(See audio)'}. Score 0-100 on accuracy, clarity, rigor, completeness, list strengths, gaps, examiner deductions, and ideal explanation.")
-                    resp, um = generate_resilient(client, model_choice, ep, depth="LOW", schema=FeynmanEvaluation)
-                    st.session_state.feynman_eval = resp.parsed or FeynmanEvaluation.model_validate_json(resp.text)
+                    ep = [types.Part.from_bytes(data=faud.getvalue(), mime_type="audio/wav")] if faud else []
+                    ep.append(f"Strict {academic_level} {subject_label} examiner ({assessment_goal}). Target: {target_concept}. Explanation: {ftxt or '(See audio)'}. Score 0-100 on accuracy, clarity, rigor, completeness, list strengths, gaps, examiner deductions, and ideal explanation.")
+                    ev_res, um = generate_structured(client, model_choice, ep, FeynmanEvaluation, depth="LOW")
+                    st.session_state.feynman_eval = ev_res
                     st.toast(f"Evaluated via {um}!")
                     st.rerun()
                 except Exception as e:
@@ -1598,7 +1832,7 @@ elif st.session_state.workspace == "Feynman":
         with rc1:
             with st.container(border=True):
                 ring = svg_circular_ring(avg, t["accent"], t["accent_2"], t["border"], size=46, stroke=4.2)
-                st.markdown(f"<div style='display:flex;align-items:center;gap:12px;margin-bottom:6px;'>{ring}<div><div style='font-size:1.15rem;font-weight:800;'>Grade: {html.escape(ev.overall_grade)}</div><div style='font-size:.78rem;color:{t['muted']};'>Composite Rigor: {avg}%</div></div></div>", unsafe_allow_html=True)
+                st.markdown(f"<div style='display:flex;align-items:center;gap:12px;margin-bottom:6px;'>{ring}<div><div style='font-size:1.15rem;font-weight:800;'>Grade: {esc(ev.overall_grade)}</div><div style='font-size:.78rem;color:{t['muted']};'>Composite Rigor: {avg}%</div></div></div>", unsafe_allow_html=True)
                 radar = go.Figure(go.Scatterpolar(r=[ev.accuracy_score, ev.clarity_score, ev.rigor_score, ev.completeness_score, ev.accuracy_score], theta=["Accuracy", "Clarity", "Rigor", "Completeness", "Accuracy"], fill="toself", line=dict(color=t["accent"], width=2.5), fillcolor=t["accent_soft"]))
                 radar.update_layout(template=t["plot_template"], paper_bgcolor=t["plot_bg"], polar=dict(radialaxis=dict(visible=True, range=[0, 100])), height=280, margin=dict(l=30, r=30, t=20, b=20))
                 st.plotly_chart(radar, use_container_width=True)
@@ -1610,19 +1844,18 @@ elif st.session_state.workspace == "Feynman":
                 st.markdown("#### Gaps & Misconceptions")
                 for x in ev.gaps_and_misconceptions:
                     st.markdown(f"- {x}")
-                st.markdown(f"<div class='callout-amber'><b>Examiner Deductions:</b> {ev.examiner_deductions}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='callout-amber'><b>Examiner Deductions:</b> {esc(ev.examiner_deductions)}</div>", unsafe_allow_html=True)
                 with st.expander("View Model Academic Explanation"):
                     st.markdown(ev.ideal_explanation)
 
 
 # =========================================================
-# WORKSPACE 5: EXAM ARENA (FRESH RETAKES + DYNAMIC Q COUNT)
+# WORKSPACE 5: EXAM ARENA (SYNCED SLIDERS + SAFE GRADING)
 # =========================================================
 elif st.session_state.workspace == "Arena":
     if not mod:
         render_empty_state("Timed Exam Arena", "Forge a study module first to launch a rubric-scored mock assessment and Mistake Vault.")
     else:
-        # Helper to generate a brand-new, non-repeating test set
         def launch_fresh_exam(num_qs: int, diff_mix: str):
             if not api_key:
                 st.error("API key missing.")
@@ -1652,24 +1885,25 @@ elif st.session_state.workspace == "Arena":
                         f"{avoid_list or 'None'}\n"
                         f"Explore fresh sub-angles, numerical variations, conceptual reversals, and real-world applications."
                     )
-                    resp, um = generate_resilient(get_client(api_key), model_choice, prompt, depth=thinking_depth, schema=ExamSetBatch)
-                    new_set = resp.parsed or ExamSetBatch.model_validate_json(resp.text)
+                    new_set, um = generate_structured(get_client(api_key), model_choice, prompt, ExamSetBatch, depth=thinking_depth)
+                    clean_qs = sanitize_exam_questions(new_set.questions)
+                    if not clean_qs:
+                        raise ValueError("Generated test contained no valid multiple-choice questions.")
 
-                    mod.exam_questions = new_set.questions
+                    mod.exam_questions = clean_qs
                     st.session_state.exam_attempt_num += 1
                     st.session_state.exam_set_focus = new_set.set_focus
                     st.session_state.exam_answers = {}
                     st.session_state.exam_submitted = False
                     st.session_state.exam_accuracy_pct = 0
-                    for nq in new_set.questions:
+                    for nq in clean_qs:
                         if nq.question not in st.session_state.seen_exam_questions:
                             st.session_state.seen_exam_questions.append(nq.question)
-                    st.toast(f"Attempt #{st.session_state.exam_attempt_num}: {len(new_set.questions)} fresh questions ready via {um}!")
+                    st.toast(f"Attempt #{st.session_state.exam_attempt_num}: {len(clean_qs)} fresh questions ready via {um}!")
                     st.rerun()
                 except Exception as e:
                     st.error(friendly_error_message(e))
 
-        # Arena Control Deck: Rubric + Exam Clock + Dynamic Question Generator
         s1, s2 = st.columns([1.2, 1.2], gap="medium", vertical_alignment="bottom")
         schemes = {"University / Licensing (+1 / 0)": (1.0, 0.0), "Competitive Negative (+4 / -1)": (4.0, -1.0), "Partial Penalty (+1 / -0.25)": (1.0, -0.25), "Strict Penalty (+4 / -2)": (4.0, -2.0)}
         with s1:
@@ -1681,8 +1915,16 @@ elif st.session_state.workspace == "Arena":
         with st.container(border=True):
             cfg1, cfg2, cfg3 = st.columns([1.3, 1.35, 1.35], vertical_alignment="bottom")
             with cfg1:
-                arena_q_count = st.slider("Questions for Next Test", 3, 15, int(st.session_state.q_count), key="arena_q_slider")
-                st.session_state.q_count = arena_q_count
+                if "arena_q_slider" not in st.session_state:
+                    st.session_state.arena_q_slider = int(st.session_state.q_count)
+                arena_q_count = st.slider(
+                    "Questions for Next Test",
+                    3,
+                    15,
+                    key="arena_q_slider",
+                    on_change=sync_q_count,
+                    args=("arena_q_slider",),
+                )
             with cfg2:
                 diff_opts = ["Balanced Mix", "Foundational", "Intermediate", "Advanced / Exam-Hard"]
                 diff_mix = st.selectbox("Difficulty Focus", diff_opts, index=diff_opts.index(st.session_state.arena_diff_mix))
@@ -1697,92 +1939,104 @@ elif st.session_state.workspace == "Arena":
         if gen_fresh_top:
             launch_fresh_exam(arena_q_count, diff_mix)
 
-        atab, vtab = st.tabs([f"Live Assessment ({len(mod.exam_questions)} Qs)", f"Mistake Vault ({len(st.session_state.mistake_vault)})"])
+        exam_qs = sanitize_exam_questions(mod.exam_questions)
+        atab, vtab = st.tabs([f"Live Assessment ({len(exam_qs)} Qs)", f"Mistake Vault ({len(st.session_state.mistake_vault)})"])
         labels = ["A", "B", "C", "D"]
         att = st.session_state.exam_attempt_num
 
         with atab:
-            for idx, q in enumerate(mod.exam_questions):
-                opts = q.options[:4]
-                ans = max(0, min(q.correct_index, len(opts) - 1))
-                with st.container(border=True):
-                    st.markdown(f"**Q{idx + 1}.** `{q.difficulty}` · *{q.subtopic}*  \n\n{q.question}")
-                    pick = st.radio(
-                        f"Q{idx + 1}",
-                        list(range(len(opts))),
-                        format_func=lambda i, o=opts: f"{labels[i]}) {o[i]}",
-                        index=st.session_state.exam_answers.get(idx, None),
-                        key=f"aq_{att}_{idx}",
-                        label_visibility="collapsed",
-                        disabled=st.session_state.exam_submitted,
-                    )
-                    if pick is not None:
-                        st.session_state.exam_answers[idx] = pick
-                    if st.session_state.exam_submitted:
-                        ch = st.session_state.exam_answers.get(idx)
-                        if ch == ans:
-                            st.success(f"Correct (+{pos_m:g}) — {labels[ans]}) {opts[ans]}")
-                        elif ch is None:
-                            st.warning(f"Skipped (0) — Correct: {labels[ans]}) {opts[ans]}")
-                        else:
-                            st.error(f"Wrong ({neg_m:g}) — Correct: {labels[ans]}) {opts[ans]}")
-                        st.info(f"**Rationale:** {q.solution}")
-
-            if not st.session_state.exam_submitted:
-                if st.button("Submit & Grade Assessment", icon=":material/check_circle:", type="primary", use_container_width=True):
-                    st.session_state.exam_submitted = True
-                    seen_vault = {m["question"] for m in st.session_state.mistake_vault}
-                    hits = 0
-                    for idx, q in enumerate(mod.exam_questions):
-                        ans = max(0, min(q.correct_index, len(q.options[:4]) - 1))
-                        if st.session_state.exam_answers.get(idx) == ans:
-                            hits += 1
-                        elif q.question not in seen_vault:
-                            st.session_state.mistake_vault.append({"subtopic": q.subtopic, "difficulty": q.difficulty, "question": q.question, "correct_option": q.options[ans], "solution": q.solution})
-                    acc_now = int((hits / max(1, len(mod.exam_questions))) * 100)
-                    st.session_state.exam_accuracy_pct = acc_now
-                    st.session_state.best_exam_accuracy_pct = max(st.session_state.best_exam_accuracy_pct, acc_now)
-                    st.toast("Assessment graded — Mastery Score updated!")
-                    st.rerun()
+            if not exam_qs:
+                st.info("No valid questions in this set yet. Click **Generate Fresh Test** above to create one.")
             else:
-                b1, b2 = st.columns([2, 1])
-                with b1:
-                    if st.button(f"Retake With {arena_q_count} New Questions", icon=":material/bolt:", type="primary", use_container_width=True):
-                        launch_fresh_exam(arena_q_count, diff_mix)
-                with b2:
-                    if st.button("Retry Same Questions", icon=":material/refresh:", use_container_width=True):
-                        st.session_state.exam_submitted, st.session_state.exam_answers, st.session_state.exam_accuracy_pct = False, {}, 0
-                        st.rerun()
+                for idx, q in enumerate(exam_qs):
+                    opts = q.options[:4]
+                    ans = max(0, min(q.correct_index, len(opts) - 1))
+                    with st.container(border=True):
+                        st.markdown(f"**Q{idx + 1}.** `{q.difficulty}` · *{q.subtopic}*  \n\n{q.question}")
+                        pick = st.radio(
+                            f"Q{idx + 1}",
+                            list(range(len(opts))),
+                            format_func=lambda i, o=opts: f"{labels[i]}) {o[i]}",
+                            index=st.session_state.exam_answers.get(idx, None),
+                            key=f"aq_{att}_{idx}",
+                            label_visibility="collapsed",
+                            disabled=st.session_state.exam_submitted,
+                        )
+                        if pick is not None:
+                            st.session_state.exam_answers[idx] = pick
+                        if st.session_state.exam_submitted:
+                            ch = st.session_state.exam_answers.get(idx)
+                            if ch == ans:
+                                st.success(f"Correct (+{pos_m:g}) — {labels[ans]}) {opts[ans]}")
+                            elif ch is None:
+                                st.warning(f"Skipped (0) — Correct: {labels[ans]}) {opts[ans]}")
+                            else:
+                                st.error(f"Wrong ({neg_m:g}) — Correct: {labels[ans]}) {opts[ans]}")
+                            st.info(f"**Rationale:** {q.solution}")
 
-                cor = wrg = skp = 0
-                dstat = {"Foundational": [0, 0], "Intermediate": [0, 0], "Advanced": [0, 0]}
-                for idx, q in enumerate(mod.exam_questions):
-                    ans = max(0, min(q.correct_index, len(q.options[:4]) - 1))
-                    ch = st.session_state.exam_answers.get(idx)
-                    d = q.difficulty if q.difficulty in dstat else "Intermediate"
-                    dstat[d][1] += 1
-                    if ch is None:
-                        skp += 1
-                    elif ch == ans:
-                        cor += 1
-                        dstat[d][0] += 1
-                    else:
-                        wrg += 1
-                acc = int((cor / max(1, len(mod.exam_questions))) * 100)
-                st.markdown("<br>", unsafe_allow_html=True)
-                a1, a2, a3 = st.columns(3)
-                a1.markdown(f"<div class='kpi-card'><div class='kpi-val'>{cor*pos_m+wrg*neg_m:g} / {len(mod.exam_questions)*pos_m:g}</div><div class='kpi-lbl'>Attempt #{att} Score</div></div>", unsafe_allow_html=True)
-                a2.markdown(f"<div class='kpi-card' style='display:flex;align-items:center;gap:12px;'>{svg_circular_ring(acc,t['accent'],t['accent_2'],t['border'],44,4.0)}<div><div class='kpi-val'>{acc}%</div><div class='kpi-lbl'>Best: {st.session_state.best_exam_accuracy_pct}%</div></div></div>", unsafe_allow_html=True)
-                a3.markdown(f"<div class='kpi-card'><div class='kpi-val'>{cor}✓ · {wrg}✗ · {skp}–</div><div class='kpi-lbl'>Breakdown</div></div>", unsafe_allow_html=True)
-                c1, c2 = st.columns(2, gap="medium")
-                with c1:
-                    dn = go.Figure(go.Pie(labels=["Correct", "Wrong", "Skipped"], values=[cor, wrg, skp], hole=0.62, marker=dict(colors=[t["accent"], t["danger"], t["muted"]])))
-                    dn.update_layout(template=t["plot_template"], paper_bgcolor=t["plot_bg"], height=250, margin=dict(t=25, b=10, l=10, r=10), title="Outcome Split")
-                    st.plotly_chart(dn, use_container_width=True)
-                with c2:
-                    br = go.Figure(go.Bar(x=list(dstat.keys()), y=[int(v[0] / v[1] * 100) if v[1] else 0 for v in dstat.values()], marker_color=[t["accent"], t["amber"], t["danger"]]))
-                    br.update_layout(template=t["plot_template"], paper_bgcolor=t["plot_bg"], plot_bgcolor=t["plot_bg"], yaxis=dict(range=[0, 100], title="Accuracy %"), height=250, margin=dict(t=25, b=20, l=20, r=20), title="Accuracy by Complexity")
-                    st.plotly_chart(br, use_container_width=True)
+                if not st.session_state.exam_submitted:
+                    if st.button("Submit & Grade Assessment", icon=":material/check_circle:", type="primary", use_container_width=True):
+                        st.session_state.exam_submitted = True
+                        seen_vault = {m["question"] for m in st.session_state.mistake_vault}
+                        hits = 0
+                        for idx, q in enumerate(exam_qs):
+                            opts = q.options[:4]
+                            ans = max(0, min(q.correct_index, len(opts) - 1))
+                            if st.session_state.exam_answers.get(idx) == ans:
+                                hits += 1
+                            elif q.question not in seen_vault:
+                                st.session_state.mistake_vault.append({
+                                    "subtopic": q.subtopic,
+                                    "difficulty": q.difficulty,
+                                    "question": q.question,
+                                    "correct_option": opts[ans],
+                                    "solution": q.solution,
+                                })
+                        acc_now = int((hits / max(1, len(exam_qs))) * 100)
+                        st.session_state.exam_accuracy_pct = acc_now
+                        st.session_state.best_exam_accuracy_pct = max(st.session_state.best_exam_accuracy_pct, acc_now)
+                        st.toast("Assessment graded — Mastery Score updated!")
+                        st.rerun()
+                else:
+                    b1, b2 = st.columns([2, 1])
+                    with b1:
+                        if st.button(f"Retake With {arena_q_count} New Questions", icon=":material/bolt:", type="primary", use_container_width=True):
+                            launch_fresh_exam(arena_q_count, diff_mix)
+                    with b2:
+                        if st.button("Retry Same Questions", icon=":material/refresh:", use_container_width=True):
+                            st.session_state.exam_submitted, st.session_state.exam_answers, st.session_state.exam_accuracy_pct = False, {}, 0
+                            st.rerun()
+
+                    cor = wrg = skp = 0
+                    dstat = {"Foundational": [0, 0], "Intermediate": [0, 0], "Advanced": [0, 0]}
+                    for idx, q in enumerate(exam_qs):
+                        opts = q.options[:4]
+                        ans = max(0, min(q.correct_index, len(opts) - 1))
+                        ch = st.session_state.exam_answers.get(idx)
+                        d = q.difficulty if q.difficulty in dstat else "Intermediate"
+                        dstat[d][1] += 1
+                        if ch is None:
+                            skp += 1
+                        elif ch == ans:
+                            cor += 1
+                            dstat[d][0] += 1
+                        else:
+                            wrg += 1
+                    acc = int((cor / max(1, len(exam_qs))) * 100)
+                    st.markdown("<br>", unsafe_allow_html=True)
+                    a1, a2, a3 = st.columns(3)
+                    a1.markdown(f"<div class='kpi-card'><div class='kpi-val'>{cor*pos_m+wrg*neg_m:g} / {len(exam_qs)*pos_m:g}</div><div class='kpi-lbl'>Attempt #{att} Score</div></div>", unsafe_allow_html=True)
+                    a2.markdown(f"<div class='kpi-card' style='display:flex;align-items:center;gap:12px;'>{svg_circular_ring(acc,t['accent'],t['accent_2'],t['border'],44,4.0)}<div><div class='kpi-val'>{acc}%</div><div class='kpi-lbl'>Best: {st.session_state.best_exam_accuracy_pct}%</div></div></div>", unsafe_allow_html=True)
+                    a3.markdown(f"<div class='kpi-card'><div class='kpi-val'>{cor}✓ · {wrg}✗ · {skp}–</div><div class='kpi-lbl'>Breakdown</div></div>", unsafe_allow_html=True)
+                    c1, c2 = st.columns(2, gap="medium")
+                    with c1:
+                        dn = go.Figure(go.Pie(labels=["Correct", "Wrong", "Skipped"], values=[cor, wrg, skp], hole=0.62, marker=dict(colors=[t["accent"], t["danger"], t["muted"]])))
+                        dn.update_layout(template=t["plot_template"], paper_bgcolor=t["plot_bg"], height=250, margin=dict(t=25, b=10, l=10, r=10), title="Outcome Split")
+                        st.plotly_chart(dn, use_container_width=True)
+                    with c2:
+                        br = go.Figure(go.Bar(x=list(dstat.keys()), y=[int(v[0] / v[1] * 100) if v[1] else 0 for v in dstat.values()], marker_color=[t["accent"], t["amber"], t["danger"]]))
+                        br.update_layout(template=t["plot_template"], paper_bgcolor=t["plot_bg"], plot_bgcolor=t["plot_bg"], yaxis=dict(range=[0, 100], title="Accuracy %"), height=250, margin=dict(t=25, b=20, l=20, r=20), title="Accuracy by Complexity")
+                        st.plotly_chart(br, use_container_width=True)
 
         with vtab:
             vault = st.session_state.mistake_vault
@@ -1810,8 +2064,10 @@ elif st.session_state.workspace == "Arena":
                                         f"Create EXACTLY {rec_q_n} brand-new {academic_level} {subject_label} remediation MCQs ({assessment_goal}) "
                                         f"targeting these weak subtopics: {weak}. Do NOT repeat any of these previously asked questions:\n{avoid_r}"
                                     )
-                                    resp, _ = generate_resilient(get_client(api_key), model_choice, prompt_r, depth="LOW", schema=RecoveryDrill)
-                                    dr = resp.parsed or RecoveryDrill.model_validate_json(resp.text)
+                                    dr, _ = generate_structured(get_client(api_key), model_choice, prompt_r, RecoveryDrill, depth="LOW")
+                                    dr.questions = sanitize_exam_questions(dr.questions)
+                                    if not dr.questions:
+                                        raise ValueError("Recovery drill returned no valid questions.")
                                     st.session_state.recovery_drill = dr
                                     st.session_state.recovery_attempt_num += 1
                                     st.session_state.recovery_answers, st.session_state.recovery_submitted, st.session_state.recovery_accuracy_pct = {}, False, 0
@@ -1828,11 +2084,12 @@ elif st.session_state.workspace == "Arena":
 
                 drill: RecoveryDrill | None = st.session_state.recovery_drill
                 r_att = st.session_state.recovery_attempt_num
-                if drill:
+                if drill and drill.questions:
+                    rec_qs = sanitize_exam_questions(drill.questions)
                     st.markdown("---")
-                    st.markdown(f"#### Targeted Recovery Drill ({len(drill.questions)} Qs)")
+                    st.markdown(f"#### Targeted Recovery Drill ({len(rec_qs)} Qs)")
                     st.caption(drill.focus_summary)
-                    for idx, q in enumerate(drill.questions):
+                    for idx, q in enumerate(rec_qs):
                         opts = q.options[:4]
                         ans = max(0, min(q.correct_index, len(opts) - 1))
                         with st.container(border=True):
@@ -1848,8 +2105,8 @@ elif st.session_state.workspace == "Arena":
                                 st.info(q.solution)
                     if not st.session_state.recovery_submitted and st.button("Check Recovery Drill", use_container_width=True):
                         st.session_state.recovery_submitted = True
-                        rh = sum(1 for i, q in enumerate(drill.questions) if st.session_state.recovery_answers.get(i) == max(0, min(q.correct_index, len(q.options[:4]) - 1)))
-                        st.session_state.recovery_accuracy_pct = int((rh / max(1, len(drill.questions))) * 100)
+                        rh = sum(1 for i, q in enumerate(rec_qs) if st.session_state.recovery_answers.get(i) == max(0, min(q.correct_index, len(q.options[:4]) - 1)))
+                        st.session_state.recovery_accuracy_pct = int((rh / max(1, len(rec_qs))) * 100)
                         st.toast(f"Recovery Drill: {st.session_state.recovery_accuracy_pct}%!")
                         st.rerun()
 
@@ -1903,7 +2160,7 @@ elif st.session_state.workspace == "Audio":
 
 
 # =========================================================
-# WORKSPACE 7: SOCRATIC & RESEARCH LAB (WITH FRESH PRACTICE PROBLEMS)
+# WORKSPACE 7: SOCRATIC & RESEARCH LAB
 # =========================================================
 elif st.session_state.workspace == "Lab":
     st.markdown("### Socratic & Research Lab")
@@ -1931,7 +2188,13 @@ elif st.session_state.workspace == "Lab":
             chip_q = cp
 
     with st.container(border=True):
-        dtxt = st.text_area("Ask", height=95, label_visibility="collapsed", placeholder="Ask for a formal proof, clinical differential, legal comparison, code analysis, or stress-test a thesis claim...")
+        dtxt = st.text_area(
+            "Ask",
+            key="lab_prompt_input",
+            height=95,
+            label_visibility="collapsed",
+            placeholder="Ask for a formal proof, clinical differential, legal comparison, code analysis, or stress-test a thesis claim...",
+        )
         lc1, lc2, lc3 = st.columns([1.15, 1.15, 1.7], vertical_alignment="center")
         with lc1:
             with st.popover("Image Attached" if st.session_state.get("l_img") is not None else "Attach Image", icon=":material/image:", use_container_width=True):
@@ -1973,6 +2236,9 @@ elif st.session_state.workspace == "Lab":
                     }.get(tutor_mode, "Provide a rigorous step-by-step derivation, proof, or structured analysis using proper LaTeX where quantitative.")
                     c_parts.append(f"You are JADU OS, an elite {academic_level} professor in {subject_label} ({assessment_goal}).\n{rules}\nCONTEXT: {ctx}\nNOTES: {st.session_state.source_text[:2500]}\nHISTORY:\n{hist}\nRespond directly to the latest input.")
                     ans = st.write_stream(stream_resilient(get_client(api_key), model_choice, c_parts, depth="LOW"))
-                    st.session_state.tutor_messages.append({"role": "assistant", "content": ans})
+                    st.session_state.tutor_messages.append({"role": "assistant", "content": str(ans or "")})
+                    if send_btn:
+                        st.session_state._pending_clear_lab = True
+                        st.rerun()
                 except Exception as e:
                     st.error(friendly_error_message(e))
