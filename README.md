@@ -4,23 +4,30 @@
 
 ### Multimodal AI Study Studio built with Streamlit & Gemini
 
+[![Open in Streamlit](https://img.shields.io/badge/Launch%20App-jaduos.streamlit.app-22D3EE?style=for-the-badge&logo=streamlit&logoColor=white)](https://jaduos.streamlit.app/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Gemini API](https://img.shields.io/badge/Google-Gemini%20API-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
 
 *Drop a research paper, lecture notes, PDF, image, voice brief, or topic name — JADU OS compiles an interactive Knowledge Atlas, 3D Active-Recall deck, Feynman oral defense lab, anti-repeat timed exam, audio seminar, and Socratic tutor in one workspace.*
 
-<!-- Uncomment after deploying on Streamlit Community Cloud -->
-<!-- [Live Demo](https://your-app-name.streamlit.app) · [Report Bug](https://github.com/Harshwon/JADU-OS/issues) · [Request Feature](https://github.com/Harshwon/JADU-OS/issues) -->
+**[🚀 Launch Live App](https://jaduos.streamlit.app/)** · **[🐛 Report Bug](https://github.com/Harshwon/JADU-OS/issues)** · **[✨ Request Feature](https://github.com/Harshwon/JADU-OS/issues)**
 
 </div>
 
 ---
 
 <!-- Add a screenshot of your Atlas or Forge workspace to docs/preview.png and uncomment:
-![JADU OS Preview](docs/preview.png)
+[![JADU OS Preview](docs/preview.png)](https://jaduos.streamlit.app/)
 -->
+
+## Live Demo
+
+Try JADU OS directly in your browser without any local setup:
+
+👉 **[https://jaduos.streamlit.app/](https://jaduos.streamlit.app/)**
+
+---
 
 ## Workspaces
 
@@ -46,7 +53,7 @@
 
 ---
 
-## Quick Start
+## Quick Start (Local Development)
 
 ### 1. Clone the repository
 
@@ -101,11 +108,11 @@ streamlit run app.py
 
 ---
 
-## Deploy on Streamlit Community Cloud
+## Deploy Your Own Instance on Streamlit Cloud
 
-1. Push your repository to GitHub.
+1. Fork or push this repository to GitHub.
 2. Open [share.streamlit.io](https://share.streamlit.io/) and click **New app**.
-3. Select `Harshwon/JADU-OS`, branch `main`, and main file path `app.py`.
+3. Select your repository, branch `main`, and main file path `app.py`.
 4. Under **Advanced settings → Secrets**, add:
    ```toml
    GEMINI_KEY = "your_gemini_api_key_here"
